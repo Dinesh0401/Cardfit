@@ -61,6 +61,13 @@ The **Personalized Credit Card Recommendation Platform** is a full-stack, interv
     Top-K Verified Recommendations
 ```
 
+
+<img width="1624" height="921" alt="Screenshot 2026-08-31 132536" src="https://github.com/user-attachments/assets/7fd7541d-5083-4074-b478-e91027779dd1" />
+<img width="1398" height="1000" alt="Screenshot 2026-08-31 141053" src="https://github.com/user-attachments/assets/299e2c7d-85b4-44cc-ac82-15e35ce7d8b1" />
+<img width="1353" height="692" alt="Screenshot 2026-08-31 141041" src="https://github.com/user-attachments/assets/373d221f-cc14-46d4-bdbb-4be7b67945ad" />
+<img width="1395" height="716" alt="Screenshot 2026-08-31 141029" src="https://github.com/user-attachments/assets/a5c8636a-c344-4e25-99d6-aff035d200d4" />
+<img width="1528" height="926" alt="Screenshot 2026-08-31 141016" src="https://github.com/user-attachments/assets/5ce6bcbc-2a38-4d29-b1a2-e397be147b02" />
+
 ---
 
 ## 📊 Empirical Model Benchmark & Selection
