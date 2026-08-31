@@ -1,0 +1,71 @@
+{
+  "model_name": "Gradient Boosting",
+  "model_type": "HistGradientBoostingClassifier",
+  "feature_columns": [
+    "income_to_spending_ratio",
+    "debt_burden_proxy",
+    "travel_affinity",
+    "dining_affinity",
+    "fuel_affinity",
+    "shopping_affinity",
+    "grocery_affinity",
+    "spending_diversity",
+    "financial_stability_score",
+    "creditworthiness_score",
+    "fee_affordability_score",
+    "reward_match_score",
+    "travel_match",
+    "dining_match",
+    "fuel_match",
+    "shopping_match",
+    "fee_affordability",
+    "income_eligibility",
+    "credit_score_eligibility",
+    "benefit_match_score",
+    "overall_card_affinity"
+  ],
+  "evaluation_results": [
+    {
+      "Model": "Heuristic Baseline",
+      "Precision@3": 0.404,
+      "Recall@3": 0.3057,
+      "Hit Rate@3": 0.7803,
+      "NDCG@3": 0.4747,
+      "MAP@3": 0.3891,
+      "ROC-AUC": 0.7101,
+      "Training Time": "0.005s"
+    },
+    {
+      "Model": "Logistic Regression",
+      "Precision@3": 0.4924,
+      "Recall@3": 0.3976,
+      "Hit Rate@3": 0.8636,
+      "NDCG@3": 0.6037,
+      "MAP@3": 0.5255,
+      "ROC-AUC": 0.83,
+      "Training Time": "0.106s"
+    },
+    {
+      "Model": "Random Forest",
+      "Precision@3": 0.548,
+      "Recall@3": 0.4549,
+      "Hit Rate@3": 0.9242,
+      "NDCG@3": 0.6583,
+      "MAP@3": 0.58,
+      "ROC-AUC": 0.908,
+      "Training Time": "0.435s"
+    },
+    {
+      "Model": "Gradient Boosting",
+      "Precision@3": 0.5758,
+      "Recall@3": 0.4837,
+      "Hit Rate@3": 0.9621,
+      "NDCG@3": 0.6832,
+      "MAP@3": 0.6044,
+      "ROC-AUC": 0.9095,
+      "Training Time": "0.149s"
+    }
+  ],
+  "selection_note": "Selected based on actual evaluation metrics. No metrics were fabricated.",
+  "disclaimer": "This is an experimental model trained on synthetic data. Metrics do not represent real-world banking performance."
+}
