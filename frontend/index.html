@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Card Recommender | AI-Powered Recommendations</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1a3e;
+            --bg-card: rgba(26, 26, 62, 0.7);
+            --bg-input: rgba(15, 15, 35, 0.8);
+            --text-primary: #e8e8f0;
+            --text-secondary: #a0a0c0;
+            --text-muted: #6060a0;
+            --accent-primary: #6366f1;
+            --accent-gradient: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border-color: rgba(99, 102, 241, 0.2);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; line-height: 1.6; }
+        .app { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .app-header { text-align: center; margin-bottom: 2.5rem; padding: 1.5rem 0; }
+        .app-header h1 { font-size: 2.5rem; font-weight: 800; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; }
+        .app-header .subtitle { color: var(--text-secondary); font-size: 1.1rem; }
+        .app-header .badge { display: inline-block; margin-top: 1rem; padding: 0.35rem 1rem; background: rgba(99, 102, 241, 0.15); border: 1px solid var(--border-color); border-radius: 999px; font-size: 0.75rem; color: var(--accent-primary); font-weight: 600; text-transform: uppercase; }
+        .form-container { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2.5rem; box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+        .form-container h2 { font-size: 1.3rem; margin-bottom: 1.5rem; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.25rem; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 0.4rem; font-weight: 600; }
+        .form-group input, .form-group select { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.7rem 1rem; color: var(--text-primary); font-size: 0.95rem; outline: none; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--accent-primary); }
+        .submit-btn { margin-top: 1.5rem; padding: 0.9rem 2.5rem; background: var(--accent-gradient); color: white; border: none; border-radius: var(--radius-md); font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4); }
+        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .recommendation-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1.5rem; position: relative; }
+        .recommendation-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent-gradient); }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; }
+        .card-title-section h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.25rem; }
+        .card-issuer { color: var(--text-secondary); font-size: 0.85rem; }
+        .rank-badge { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: var(--accent-gradient); border-radius: 50%; font-size: 1.1rem; font-weight: 800; color: white; }
+        .card-meta { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .meta-tag { padding: 0.3rem 0.8rem; background: rgba(99, 102, 241, 0.1); border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 0.8rem; }
+        .scores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+        .score-item { background: rgba(15, 15, 35, 0.5); border-radius: var(--radius-sm); padding: 0.75rem 1rem; }
+        .score-label { font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.3rem; }
+        .score-value { font-size: 1.2rem; font-weight: 700; }
+        .score-bar { margin-top: 0.4rem; height: 4px; background: rgba(99, 102, 241, 0.15); border-radius: 2px; overflow: hidden; }
+        .score-bar-fill { height: 100%; background: var(--accent-gradient); border-radius: 2px; }
+        .card-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+        .detail-section h4 { font-size: 0.8rem; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 0.5rem; }
+        .detail-section ul { list-style: none; }
+        .detail-section li { font-size: 0.85rem; color: var(--text-secondary); padding: 0.2rem 0; padding-left: 1rem; position: relative; }
+        .detail-section li::before { content: '>'; position: absolute; left: 0; color: var(--accent-primary); font-size: 0.8rem; }
+        .explanation-box { background: rgba(15, 15, 35, 0.4); border-left: 3px solid var(--accent-primary); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 1rem; margin-top: 1rem; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; }
+        .disclaimer { background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: var(--radius-md); padding: 1rem; margin-top: 2rem; font-size: 0.8rem; color: var(--warning); text-align: center; }
+        .spinner { width: 40px; height: 40px; border: 3px solid var(--border-color); border-top: 3px solid var(--accent-primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 2rem auto 1rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .results-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .chip { padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .error-msg { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: var(--danger); padding: 1rem; border-radius: var(--radius-md); text-align: center; margin-bottom: 1.5rem; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        function App() {
+            const [results, setResults] = useState(null);
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState(null);
+
+            const [formData, setFormData] = useState({
+                age: 28,
+                monthly_income: 55000,
+                employment_type: 'salaried',
+                credit_score: 740,
+                monthly_spending: 30000,
+                grocery_spending: 5000,
+                travel_spending: 5000,
+                dining_spending: 5000,
+                fuel_spending: 3000,
+                online_spending: 7000,
+                existing_loans: 5000,
+                preferred_reward_type: 'cashback',
+                annual_fee_preference: 'low'
+            });
+
+            const handleChange = (e) => {
+                const { name, value, type } = e.target;
+                setFormData(prev => ({
+                    ...prev,
+                    [name]: type === 'number' ? parseInt(value, 10) || 0 : value
+                }));
+            };
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                setError(null);
+                setResults(null);
+
+                try {
+                    let res;
+                    try {
+                        res = await fetch('http://localhost:8080/api/recommendations', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(formData)
+                        });
+                        if (!res || !res.ok) {
+                            throw new Error('Gateway not ready, falling back directly to ML microservice');
+                        }
+                    } catch (gatewayErr) {
+                        res = await fetch('http://localhost:8000/recommend', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(formData)
+                        });
+                    }
+
+                    if (!res.ok) {
+                        const errData = await res.json().catch(() => ({}));
+                        throw new Error(errData.message || errData.detail || `Server returned error ${res.status}`);
+                    }
+                    const data = await res.json();
+                    setResults(data);
+                } catch (err) {
+                    setError(err.message || 'Error communicating with backend/ML service.');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="app">
+                    <header className="app-header">
+                        <h1>Credit Card Recommender</h1>
+                        <p className="subtitle">Two-Stage AI Recommendation Architecture</p>
+                        <span className="badge">Educational System - Synthetic Data</span>
+                    </header>
+
+                    <div className="form-container">
+                        <h2>Customer Profile</h2>
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-grid">
+                                <div className="form-group">
+                                    <label>Age</label>
+                                    <input type="number" name="age" value={formData.age} onChange={handleChange} min="18" max="100" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Monthly Income (Rs.)</label>
+                                    <input type="number" name="monthly_income" value={formData.monthly_income} onChange={handleChange} min="0" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Employment Type</label>
+                                    <select name="employment_type" value={formData.employment_type} onChange={handleChange}>
+                                        <option value="salaried">Salaried</option>
+                                        <option value="self_employed">Self-Employed</option>
+                                        <option value="freelancer">Freelancer</option>
+                                        <option value="business_owner">Business Owner</option>
+                                        <option value="student">Student</option>
+                                        <option value="retired">Retired</option>
+                                    </select>
+                                </div>
+                                <div className="form-group">
+                                    <label>Credit Score</label>
+                                    <input type="number" name="credit_score" value={formData.credit_score} onChange={handleChange} min="300" max="900" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Monthly Spending (Rs.)</label>
+                                    <input type="number" name="monthly_spending" value={formData.monthly_spending} onChange={handleChange} min="0" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Grocery Spending (Rs.)</label>
+                                    <input type="number" name="grocery_spending" value={formData.grocery_spending} onChange={handleChange} min="0" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Travel Spending (Rs.)</label>
+                                    <input type="number" name="travel_spending" value={formData.travel_spending} onChange={handleChange} min="0" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Dining Spending (Rs.)</label>
+                                    <input type="number" name="dining_spending" value={formData.dining_spending} onChange={handleChange} min="0" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Fuel Spending (Rs.)</label>
+                                    <input type="number" name="fuel_spending" value={formData.fuel_spending} onChange={handleChange} min="0" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Online Shopping (Rs.)</label>
+                                    <input type="number" name="online_spending" value={formData.online_spending} onChange={handleChange} min="0" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Existing Loans (Rs.)</label>
+                                    <input type="number" name="existing_loans" value={formData.existing_loans} onChange={handleChange} min="0" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Preferred Reward</label>
+                                    <select name="preferred_reward_type" value={formData.preferred_reward_type} onChange={handleChange}>
+                                        <option value="cashback">Cashback</option>
+                                        <option value="travel">Travel</option>
+                                        <option value="dining">Dining</option>
+                                        <option value="fuel">Fuel</option>
+                                        <option value="shopping">Shopping</option>
+                                        <option value="lifestyle">Lifestyle</option>
+                                        <option value="rewards_points">Rewards Points</option>
+                                    </select>
+                                </div>
+                                <div className="form-group">
+                                    <label>Fee Preference</label>
+                                    <select name="annual_fee_preference" value={formData.annual_fee_preference} onChange={handleChange}>
+                                        <option value="zero_fee">Zero Fee</option>
+                                        <option value="low">Low (Up to Rs. 1,000)</option>
+                                        <option value="medium">Medium (Up to Rs. 3,000)</option>
+                                        <option value="high">High (Premium)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" className="submit-btn" disabled={loading}>
+                                {loading ? 'Analyzing...' : 'Get Recommendations'}
+                            </button>
+                        </form>
+                    </div>
+
+                    {loading && (
+                        <div style={{ textAlign: 'center' }}>
+                            <div className="spinner"></div>
+                            <p style={{ color: 'var(--text-secondary)' }}>Evaluating Eligibility -> ML Ranking -> RAG Fact Grounding...</p>
+                        </div>
+                    )}
+
+                    {error && <div className="error-msg">{error}</div>}
+
+                    {results && (
+                        <div>
+                            <div className="results-header">
+                                <h2>Top Recommendations</h2>
+                                <span className="chip">{results.eligible_count || results.eligibleCount} Cards Eligible</span>
+                            </div>
+
+                            {(results.recommendations || []).map((rec, i) => (
+                                <div key={i} className="recommendation-card">
+                                    <div className="card-header">
+                                        <div className="card-title-section">
+                                            <h3>{rec.card_name || rec.cardName}</h3>
+                                            <span className="card-issuer">{rec.issuer}</span>
+                                        </div>
+                                        <div className="rank-badge">#{i + 1}</div>
+                                    </div>
+
+                                    <div className="card-meta">
+                                        <span className="meta-tag">Fee: Rs. {rec.annual_fee || rec.annualFee}</span>
+                                        <span className="meta-tag">Reward: {rec.reward_type || rec.rewardType}</span>
+                                    </div>
+
+                                    <div className="scores-grid">
+                                        <div className="score-item">
+                                            <div className="score-label">ML Score</div>
+                                            <div className="score-value">{(rec.ml_score || rec.mlScore || 0).toFixed(4)}</div>
+                                            <div className="score-bar"><div className="score-bar-fill" style={{ width: `${(rec.ml_score || rec.mlScore || 0) * 100}%` }}></div></div>
+                                        </div>
+                                        <div className="score-item">
+                                            <div className="score-label">Ranking Score</div>
+                                            <div className="score-value">{(rec.ranking_score || rec.rankingScore || 0).toFixed(4)}</div>
+                                            <div className="score-bar"><div className="score-bar-fill" style={{ width: `${(rec.ranking_score || rec.rankingScore || 0) * 100}%` }}></div></div>
+                                        </div>
+                                        <div className="score-item">
+                                            <div className="score-label">RAG Score</div>
+                                            <div className="score-value">{(rec.rag_score || rec.ragScore || 0).toFixed(4)}</div>
+                                            <div className="score-bar"><div className="score-bar-fill" style={{ width: `${(rec.rag_score || rec.ragScore || 0) * 100}%` }}></div></div>
+                                        </div>
+                                    </div>
+
+                                    <div className="card-details">
+                                        {(rec.reasons || []).length > 0 && (
+                                            <div className="detail-section">
+                                                <h4>Why Recommended</h4>
+                                                <ul>{rec.reasons.map((r, idx) => <li key={idx}>{r}</li>)}</ul>
+                                            </div>
+                                        )}
+                                        {(rec.tradeoffs || []).length > 0 && (
+                                            <div className="detail-section">
+                                                <h4 style={{ color: 'var(--warning)' }}>Trade-offs</h4>
+                                                <ul>{rec.tradeoffs.map((t, idx) => <li key={idx}>{t}</li>)}</ul>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {rec.explanation && (
+                                        <div className="explanation-box">
+                                            <strong>Explanation:</strong> {rec.explanation}
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+
+                            <div className="disclaimer">{results.disclaimer}</div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
