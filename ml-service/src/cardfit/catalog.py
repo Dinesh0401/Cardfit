@@ -41,6 +41,8 @@ class Evidence:
             raise ValueError("invalid evidence dates")
 
     def usable(self, as_of, allow_fixture=False):
+        if type(as_of) is not date or type(allow_fixture) is not bool:
+            raise ValueError("explicit date and boolean fixture flag required")
         return ((allow_fixture or not self.fixture)
                 and max(self.effective_from, self.verified_on) <= as_of <= self.expires_on)
 

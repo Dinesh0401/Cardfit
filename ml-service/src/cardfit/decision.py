@@ -151,7 +151,7 @@ def utility(policy: CardPolicy, scenario: Scenario, first_year: bool):
 def recommend(profile, policies, scenarios, as_of, *, first_year, allow_fixture=False):
     """Rank verified passes by worst-case incremental value; no ML override."""
     policies, scenarios = tuple(policies), tuple(scenarios)
-    if type(as_of) is not date or type(first_year) is not bool:
+    if type(as_of) is not date or type(first_year) is not bool or type(allow_fixture) is not bool:
         raise ValueError("explicit as_of and first_year required")
     if not scenarios or len({s.name for s in scenarios}) != len(scenarios):
         raise ValueError("distinct named scenarios required")
