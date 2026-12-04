@@ -30,3 +30,9 @@ jobs:
       - run: python ml-service/src/ranking_model.py --customers 100 --seed 42 --output /tmp/cardfit-experimental
       - run: python -m unittest discover -s tests -p 'test_cardfit_*.py' -v
       - run: PYTHONPATH=ml-service/src python -m cardfit.ingestion ml-service/data/raw/credit_cards.csv /tmp/cardfit-catalog
+      - run: PYTHONPATH=ml-service/src python -m cardfit.experiment --customers 160 --seeds 42 43 44 --output /tmp/cardfit-v2-experiments
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-preference-experiment-manifests
+          path: /tmp/cardfit-v2-experiments/seed-*/manifest.json
+          retention-days: 30

@@ -46,7 +46,7 @@ docs/audit/        Audit and validation records
 Start the ML service: `cd ml-service && pip install -r requirements.txt && python api/main.py`.
 In a separate terminal: `cd backend && mvn spring-boot:run`.
 In another terminal: `cd frontend && npm ci && npm start`.
-Avoid setting third-party LLM API keys with real customer profiles. The legacy ranking and explanation path is experimental; the deterministic utility and abstention engine is not implemented yet.
+Avoid setting third-party LLM API keys with real customer profiles. The legacy ranking and explanation path is experimental; the V2 deterministic utility and abstention engine exists as an offline domain and is not wired into the legacy API.
 
 ## Historical UI screenshots
 <img width="1528" height="926" alt="Screenshot 2026-08-31 141016" src="https://github.com/user-attachments/assets/5ce6bcbc-2a38-4d29-b1a2-e397be147b02" />
@@ -56,3 +56,10 @@ Avoid setting third-party LLM API keys with real customer profiles. The legacy r
 
 ## License
 The original README stated MIT; the baseline had no tracked LICENSE file. License file and ownership confirmation remain pending.
+
+## V2 offline decision and ML experiments
+See [Phase 2–3 domain](docs/architecture/phase-2-3-domain.md) and [Phase 4 ML protocol](docs/research/phase-4-preference-experiment.md). The historical catalog is quarantined; no independently verified issuer policy is released. The preference experiment is synthetic only and cannot promote a serving model.
+
+```sh
+PYTHONPATH=ml-service/src python -m cardfit.experiment --customers 160 --seeds 42 43 44 --output /tmp/cardfit-v2-experiments
+```
