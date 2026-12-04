@@ -81,6 +81,7 @@ Author: Dinesh
 import numpy as np
 import pandas as pd
 from typing import Tuple
+from feature_scaling import normalize_income
 
 
 # ============================================================
@@ -140,8 +141,7 @@ def compute_customer_features(customers: pd.DataFrame) -> pd.DataFrame:
 
     # 9. Financial stability score (composite)
     # Normalize each component to [0, 1]
-    income_norm = (df["monthly_income"] - df["monthly_income"].min()) / \
-                  max(df["monthly_income"].max() - df["monthly_income"].min(), 1)
+    income_norm = normalize_income(df["monthly_income"])
     dti_norm = 1.0 - df["debt_burden_proxy"].clip(upper=1.0)  # Lower DTI = more stable
     cs_norm = (df["credit_score"] - 300) / 600  # Normalize 300-900 to 0-1
 

@@ -45,6 +45,7 @@ from sklearn.model_selection import train_test_split
 import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from feature_engineering import FEATURE_COLUMNS, TARGET_COLUMN
+from feature_scaling import FEATURE_SCHEMA_VERSION
 
 
 # ============================================================
@@ -389,6 +390,7 @@ class RankingModelTrainer:
             "model_name": self.best_model_name,
             "model_type": type(self.best_model).__name__,
             "feature_columns": FEATURE_COLUMNS,
+            "feature_schema_version": FEATURE_SCHEMA_VERSION,
             "evaluation_results": self.results.to_dict(orient="records"),
             "selection_note": "Selected based on actual evaluation metrics. "
                             "No metrics were fabricated.",
