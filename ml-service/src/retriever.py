@@ -387,7 +387,13 @@ class SimpleKeywordRetriever:
                 score = sum(1 for term in query_terms if term in data["text"].lower())
                 scores[card_id] = score / max(len(query_terms), 1)
 
-        ranked = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:top_k]
+        if metadata_filter:
+            if any(isinstance(value, dict) for value in metadata_filter.values()):
+                raise ValueError("Keyword retriever supports equality filters only")
+            scores = {card_id: score for card_id, score in scores.items()
+                      if all(self.documents[card_id]["card"].get(key) == value
+                             for key, value in metadata_filter.items())}
+        ranked = sorted(scores.items(), key=lambda x: (-x[1], x[0]))[:top_k]
 
         results = []
         for card_id, score in ranked:
@@ -396,7 +402,7 @@ class SimpleKeywordRetriever:
                 "card_id": card_id,
                 "card_name": card.get("card_name", "Unknown"),
                 "document": self.documents[card_id]["text"][:500],
-                "similarity_score": round(max(0.05, score), 4),
+                "similarity_score": round(max(0.0, score), 4),
                 "metadata": {
                     "card_id": card_id,
                     "card_name": card.get("card_name", ""),

@@ -52,13 +52,10 @@ class TestVectorRetrieval(unittest.TestCase):
             },
         ])
 
-        # Try to use real retriever, fall back to keyword
-        try:
-            from retriever import get_retriever
-            self.retriever = get_retriever()
-            self.retriever.index_cards(self.cards)
-        except Exception:
-            self.skipTest("Retriever dependencies not available")
+        # Offline fixture: no network model download or silent skips.
+        from retriever import SimpleKeywordRetriever
+        self.retriever = SimpleKeywordRetriever()
+        self.retriever.index_cards(self.cards)
 
     def test_travel_query_retrieval(self):
         """Travel query should rank travel card higher."""
@@ -79,22 +76,16 @@ class TestVectorRetrieval(unittest.TestCase):
         self.assertGreater(len(results), 0)
 
     def test_metadata_filtering(self):
-        """Test metadata-based filtering if supported."""
-        try:
-            results = self.retriever.search(
-                "best card for shopping",
-                top_k=3,
-                metadata_filter={"reward_type": "shopping"}
-            )
-            if len(results) > 0:
-                # All results should be shopping type
-                for r in results:
-                    self.assertEqual(
-                        r["metadata"]["reward_type"], "shopping"
-                    )
-        except Exception:
-            # Keyword retriever may not support metadata filtering
-            pass
+        results = self.retriever.search(
+            "travel lounge", top_k=3, metadata_filter={"reward_type": "shopping"}
+        )
+        self.assertEqual([r["card_id"] for r in results], ["CC_T3"])
+        self.assertEqual(self.retriever.search("travel", metadata_filter={"annual_fee": 0})[0]["card_id"], "CC_T2")
+        self.assertEqual(self.retriever.search("travel", metadata_filter={"reward_type": "unknown"}), [])
+
+    def test_unsupported_filter_fails_explicitly(self):
+        with self.assertRaises(ValueError):
+            self.retriever.search("travel", metadata_filter={"annual_fee": {"$lte": 1000}})
 
 
 if __name__ == "__main__":

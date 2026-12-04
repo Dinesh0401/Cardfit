@@ -24,4 +24,7 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_actual_feature_parity.py' -v
       - run: python -m unittest discover -s tests -p 'test_features.py' -v
       - run: python -m unittest discover -s tests -p 'test_ranking.py' -v
+      - run: python -m unittest discover -s tests -p 'test_eligibility.py' -v
+      - run: python -m unittest discover -s tests -p 'test_guardrails.py' -v
+      - run: python -m unittest discover -s tests -p 'test_retrieval.py' -v
       - run: python ml-service/src/ranking_model.py --customers 100 --seed 42 --output /tmp/cardfit-experimental

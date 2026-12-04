@@ -78,3 +78,6 @@ docker/.env
 *.log
 *.tmp
 *.bak
+
+# Generated experimental artifacts
+ml-service/models/experimental/
