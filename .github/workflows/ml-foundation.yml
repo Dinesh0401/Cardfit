@@ -28,3 +28,5 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_guardrails.py' -v
       - run: python -m unittest discover -s tests -p 'test_retrieval.py' -v
       - run: python ml-service/src/ranking_model.py --customers 100 --seed 42 --output /tmp/cardfit-experimental
+      - run: python -m unittest discover -s tests -p 'test_cardfit_*.py' -v
+      - run: PYTHONPATH=ml-service/src python -m cardfit.ingestion ml-service/data/raw/credit_cards.csv /tmp/cardfit-catalog
