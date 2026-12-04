@@ -302,9 +302,6 @@ class RankingModelTrainer:
                     cust_data.nlargest(k, "pred_score")["card_id"]
                 )
 
-                if len(actual_positives) == 0:
-                    continue
-
                 p_at_k_vals.append(precision_at_k(actual_positives, predicted_ranking, k))
                 r_at_k_vals.append(recall_at_k(actual_positives, predicted_ranking, k))
                 hit_vals.append(hit_rate_at_k(actual_positives, predicted_ranking, k))
@@ -319,6 +316,8 @@ class RankingModelTrainer:
 
             result = {
                 "Model": model_name,
+                "Customers": len(test_df_eval["customer_id"].unique()),
+                "Customers Without Positives": int((test_df_eval.groupby("customer_id")[TARGET_COLUMN].sum() == 0).sum()),
                 f"Precision@{k}": round(np.mean(p_at_k_vals), 4),
                 f"Recall@{k}": round(np.mean(r_at_k_vals), 4),
                 f"Hit Rate@{k}": round(np.mean(hit_vals), 4),
@@ -392,8 +391,8 @@ class RankingModelTrainer:
             "feature_columns": FEATURE_COLUMNS,
             "feature_schema_version": FEATURE_SCHEMA_VERSION,
             "evaluation_results": self.results.to_dict(orient="records"),
-            "selection_note": "Selected based on actual evaluation metrics. "
-                            "No metrics were fabricated.",
+            "locked_test_results": getattr(self, "locked_test_results", None),
+            "selection_note": "Experimental synthetic benchmark; not approved for serving.",
             "disclaimer": "This is an experimental model trained on synthetic data. "
                          "Metrics do not represent real-world banking performance."
         }
@@ -493,71 +492,55 @@ def compute_permutation_importance(
 # ============================================================
 
 def main():
-    """Run the complete model training and evaluation pipeline."""
+    """New synthetic experiment; independent test is never used for selection."""
+    import argparse
+    from pathlib import Path
     from data_pipeline import generate_customers, generate_credit_cards, generate_interactions
     from feature_engineering import build_feature_matrix
 
-    print("=" * 60)
-    print("RANKING MODEL TRAINING PIPELINE")
-    print("=" * 60)
-
-    # Generate data
-    print("\n[Step 1] Generating data...")
-    customers = generate_customers()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--customers", type=int, default=1000)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--output", default=str(Path(__file__).resolve().parents[1] / "models" / "experimental"))
+    args = parser.parse_args()
+    customers = generate_customers(args.customers, args.seed)
     cards = generate_credit_cards()
-    interactions = generate_interactions(customers, cards)
+    interactions = generate_interactions(customers, cards, args.seed + 1)
+    matrix = build_feature_matrix(customers, cards, interactions)
 
-    # Build feature matrix
-    print("\n[Step 2] Building feature matrix...")
-    feature_matrix = build_feature_matrix(customers, cards, interactions)
-
-    # Initialize trainer
-    trainer = RankingModelTrainer(random_seed=42)
-
-    # Prepare data (customer-level split)
-    print("\n[Step 3] Preparing train/test split (customer-level)...")
-    X_train, X_test, y_train, y_test = trainer.prepare_data(feature_matrix)
-
-    # Train all models
-    print("\n[Step 4] Training models...")
+    train_val_ids, test_ids = train_test_split(
+        customers.customer_id, test_size=.2, random_state=args.seed
+    )
+    train_val = matrix[matrix.customer_id.isin(train_val_ids)]
+    locked_test = matrix[matrix.customer_id.isin(test_ids)]
+    trainer = RankingModelTrainer(random_seed=args.seed)
+    X_train, X_val, y_train, y_val = trainer.prepare_data(train_val, test_size=.25)
     trainer.train_all_models(X_train, y_train)
-
-    # Evaluate
-    print("\n[Step 5] Evaluating models...")
-    results = trainer.evaluate_all_models(X_test, y_test, k=3)
-
-    # Select best
-    print("\n[Step 6] Selecting best model...")
+    validation_results = trainer.evaluate_all_models(X_val, y_val, k=3)
     best_name, best_model = trainer.select_best_model(metric="NDCG@3")
 
-    # Feature importance
-    print("\n[Step 7] Computing feature importance...")
-    importance = trainer.get_feature_importance()
-    if importance is not None:
-        print("\nTop Feature Importances:")
-        print(importance.head(10).to_string(index=False))
-
-    # Permutation importance
-    print("\n[Step 8] Computing permutation importance...")
-    perm_imp = compute_permutation_importance(best_model, X_test, y_test)
-    print("\nTop Permutation Importances:")
-    print(perm_imp.head(10).to_string(index=False))
-
-    # Save model
-    print("\n[Step 9] Saving best model...")
-    trainer.save_best_model()
-
-    # Print comparison table
-    print("\n" + "=" * 60)
-    print("FINAL MODEL COMPARISON TABLE")
-    print("=" * 60)
-    print(results.to_string(index=False))
-
-    print("\n" + "=" * 60)
-    print("DISCLAIMER: These are actual empirical results on synthetic data.")
-    print("No metrics were fabricated.")
-    print("=" * 60)
-
+    # Evaluate only the validation-selected champion on the locked test.
+    all_models = trainer.models
+    validation_df = trainer._test_df
+    trainer.models = {best_name: all_models[best_name]}
+    trainer._test_df = locked_test
+    locked_results = trainer.evaluate_all_models(
+        locked_test[FEATURE_COLUMNS], locked_test[TARGET_COLUMN], k=3
+    )
+    trainer.models = all_models
+    trainer._test_df = validation_df
+    trainer.results = validation_results
+    trainer.locked_test_results = locked_results.to_dict(orient="records")
+    # The heuristic is a useful baseline, but its script-local class is not a portable artifact.
+    if best_name != "Heuristic Baseline":
+        trainer.save_best_model(args.output)
+    else:
+        print("Heuristic won; no learned artifact exported.")
+    print("VALIDATION RESULTS")
+    print(validation_results.to_string(index=False))
+    print("LOCKED TEST RESULTS")
+    print(locked_results.to_string(index=False))
+    print("Synthetic fixture benchmark only; no production promotion.")
     return trainer
 
 
