@@ -13,3 +13,8 @@ Or docker build -t cardfit-demo . && docker run --rm -p 8080:8080 cardfit-demo.
 The React UI uses the runtime API at same origin. If absent, use explicitly labeled static fictional report; no live source claim. Legacy Spring gateway and V1 ML API remain archived implementations, not used by default V2 deployment. Source monitor requests issuer pages from the server only; no API keys, no external LLM.
 
 CI: deterministic mock transport tests and browser acceptance; separate real network capture workflow publishes observations including failures. Scheduled Actions runs only from the default branch after merge; research branch push/manual runs are supported. Public hosting not configured by this change. Final release requires clean build, browser and API checks and a running deployment. No model promotion, compliance certification or real-card recommendations.
+
+## Verified first live capture
+GitHub Actions run [47504536833](https://github.com/Dinesh0401/two-stage-credit-card-recommendation/actions/runs/47504536833) completed on 2026-12-05. HDFC Millennia, Amazon Pay ICICI and Axis ACE returned FETCHED_UNREVIEWED; CASHBACK SBI Card returned UNAVAILABLE. The JSON observations were uploaded as an artifact. These results represent source availability, not validation of product terms. No workaround for issuer access restrictions is attempted.
+
+The container smoke workflow builds the production image and verifies a non-root user, health endpoint, actual Python journey endpoint and static frontend. It does not deploy publicly or require live issuer network access to pass. Browser and live-source integrations are separately tested.

@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
 from html.parser import HTMLParser
+from http.client import HTTPException
+from urllib.error import HTTPError
 import re
 from threading import Lock
 from time import monotonic
@@ -62,7 +64,7 @@ def observe(source, fetch=download):
               "checked_at": datetime.now(timezone.utc).isoformat(),
               "status": "UNAVAILABLE", "document_sha256": None,
               "annual_fee_observations_inr": [], "policy_status": "UNVERIFIED",
-              "eligible_for_recommendation": False}
+              "eligible_for_recommendation": False, "failure_reason": None}
     try:
         raw = fetch(source)
         if type(raw) is not bytes or not raw or len(raw) > MAX_BYTES:
@@ -85,8 +87,11 @@ def observe(source, fetch=download):
         result["annual_fee_observations_inr"] = sorted(values)
         result["status"] = "FETCHED_UNREVIEWED"
         return result
-    except (OSError, ValueError, TimeoutError):
-        return result
+    except HTTPError as exc:
+        result["failure_reason"] = f"HTTP_{exc.code}"
+    except (OSError, ValueError, TimeoutError, HTTPException):
+        result["failure_reason"] = "FETCH_OR_RESPONSE_ERROR"
+    return result
 
 def capture(fetch=download):
     with ThreadPoolExecutor(max_workers=4) as pool:
