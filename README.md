@@ -85,3 +85,11 @@ See [portfolio release scope](docs/architecture/portfolio-release.md) for the AP
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FDinesh0401%2Ftwo-stage-credit-card-recommendation)
 
 The root render.yaml declares one free Docker web service from develop, with /api/v2/health as the health check. No database, paid resources, secrets, or external AI key required. Review the free plan and approve deployment in your Render account. Free services may sleep when idle. A public URL is not available until the service has been deployed. GitHub Pages is optional static hosting only; it cannot run the API.
+
+## Visitor-driven comparison
+The primary dashboard now accepts approximate qualifying monthly retail spending and repayment/alternative assumptions, posting them to /api/v2/compare. Two real-product conditional calculators use explicitly dated official issuer terms; no issuer approval, live policy promotion or credit-score prediction. See docs/research/interactive-product-review.md. The existing five fictional journeys remain research demonstrations.
+
+## Customer-first interface
+The home page focuses on shopping amounts and estimated yearly savings. Research examples, source checks and detailed calculation assumptions are accessible separately or on demand. The visitor must explicitly state whether they have an existing card; unknown existing-card savings are never silently treated as zero. The live API and numerical policy gates are unchanged.
+
+The public examples and bank-link screen also uses plain language. Raw source hashes, approval counts, ML status and technical reason codes remain available through the original API and engineering documentation; they are not displayed in the consumer interface. Bank page availability is not a policy verification signal.
