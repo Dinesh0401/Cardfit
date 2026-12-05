@@ -122,4 +122,4 @@ if __name__ == "__main__":
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("xb") as f:
         f.write(canonical_bytes(result))
-    print("Live source results:", [(s["id"], s["status"]) for s in result["sources"]])
+    print("Live source results:", [(s["id"], s["status"], s["failure_reason"]) for s in result["sources"]])

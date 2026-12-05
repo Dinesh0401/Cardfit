@@ -5,3 +5,5 @@
 frontend/build
 frontend/public/customer-journeys.json
 ml-service/models
+
+frontend/public/issuer-sources.json

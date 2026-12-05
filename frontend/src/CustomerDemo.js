@@ -25,6 +25,23 @@ export function validateReport(report) {
   return report;
 }
 
+function validateSources(snapshot) {
+  const hosts = new Set(['www.hdfc.bank.in', 'www.icici.bank.in', 'www.axis.bank.in', 'www.sbicard.com']);
+  if (snapshot?.schema !== 'issuer-source-monitor-v1' || snapshot.approved_policy_count !== 0 ||
+      !Number.isFinite(Date.parse(snapshot.captured_at)) || !Array.isArray(snapshot.sources) ||
+      !snapshot.sources.every(s => {
+        try {
+          const u = new URL(s.source_url);
+          return u.protocol === 'https:' && hosts.has(u.hostname) && !u.username && !u.password &&
+            s.eligible_for_recommendation === false && s.policy_status === 'UNVERIFIED' &&
+            ['FETCHED_UNREVIEWED','PRODUCT_NOT_CONFIRMED','UNAVAILABLE'].includes(s.status) &&
+            Array.isArray(s.annual_fee_observations_inr) &&
+            s.annual_fee_observations_inr.every(v => Number.isSafeInteger(v) && v >= 0);
+        } catch {return false;}
+      })) throw new Error('Unexpected source report');
+  return snapshot;
+}
+
 function Card({card}) {
   return <article className="cf-card">
     <div className="cf-card-head"><h3>{names[card.card_id]}</h3>
@@ -62,6 +79,7 @@ export default function CustomerDemo() {
     const controller = new AbortController();
     const load = async () => {
       try {
+        if (process.env.REACT_APP_STATIC_ONLY === 'true') throw new Error('Static release');
         const r = await fetch('/api/v2/journeys', {signal: controller.signal});
         if (!r.ok) throw new Error('API unavailable');
         const data = validateReport(await r.json());
@@ -70,10 +88,7 @@ export default function CustomerDemo() {
         try {
           const live = await fetch('/api/v2/sources', {signal: controller.signal});
           if (!live.ok) throw new Error('Source monitor unavailable');
-          const snapshot = await live.json();
-          if (snapshot.schema !== 'issuer-source-monitor-v1' || !Array.isArray(snapshot.sources) ||
-              snapshot.approved_policy_count !== 0) throw new Error('Unexpected source report');
-          setSources(snapshot);
+          setSources(validateSources(await live.json()));
         } catch (e) {if (e.name !== 'AbortError') setSourceError(true);}
       } catch (e) {
         if (e.name === 'AbortError') return;
@@ -82,6 +97,11 @@ export default function CustomerDemo() {
           if (!r.ok) throw new Error('Demo unavailable');
           setReport(validateReport(await r.json()));
           setMode('static');
+          try {
+            const snapshot = await fetch(process.env.PUBLIC_URL + '/issuer-sources.json', {signal: controller.signal});
+            if (!snapshot.ok) throw new Error('No snapshot');
+            setSources(validateSources(await snapshot.json()));
+          } catch (e) {if (e.name !== 'AbortError') setSourceError(true);}
         } catch (fallback) {if (fallback.name !== 'AbortError') setError(true);}
       }
     };
@@ -97,9 +117,8 @@ export default function CustomerDemo() {
     <p className="cf-muted">Decision data: {mode === 'api' ? 'Runtime Python API' : mode === 'static' ? 'Offline build snapshot' : 'Connecting…'}</p>
     <section className="cf-sources" aria-label="Issuer source monitor">
       <h2>Public issuer source monitor</h2>
-      <p>Four official public pages, refreshed on server requests at most once per hour. Fetch results are not approved product terms.</p>
-      {mode === 'static' ? <p>Live sources unavailable in offline mode.</p> :
-        sourceError ? <p role="alert">Source monitor unavailable. No real cards will be ranked.</p> :
+      <p>{mode === 'api' ? 'Official public pages, refreshed on server requests at most once per hour.' : 'Saved source observations, not a live feed. Check the capture timestamp.'} Fetch results are not approved product terms.</p>
+      {sourceError ? <p role="alert">Source monitor unavailable. No real cards will be ranked.</p> :
         !sources ? <p role="status">Checking source availability…</p> :
         <>
           <p className="cf-muted">Checked: {sources.captured_at} · Approved real policies: {sources.approved_policy_count}</p>
