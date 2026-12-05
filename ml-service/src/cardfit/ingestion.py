@@ -34,6 +34,10 @@ def ingest_legacy_csv(raw: bytes):
 def publish_gold(policies, as_of, allow_fixture=False):
     """Reject stale or incomplete policies; fixtures require explicit opt-in."""
     items = tuple(policies)
+    if not items:
+        raise ValueError("empty Gold publication is not an approval")
+    if any(not p.evidence.fixture for p in items):
+        raise ValueError("live policy requires publish_reviewed_gold")
     if any(not p.evidence.usable(as_of, allow_fixture) or not p.rules_complete
            or not p.utility_complete for p in items):
         raise ValueError("unusable or incomplete policy cannot enter Gold")
