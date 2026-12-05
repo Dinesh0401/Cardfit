@@ -80,3 +80,8 @@ The React entry point now renders five fixed fictional journeys. The Python repo
 
 ## V2 runtime demo and public issuer data
 See [portfolio release scope](docs/architecture/portfolio-release.md) for the API, Docker run instructions, limitations and live issuer source monitoring. Real customer interviews are explicitly out of scope for this portfolio release. Source observations are not approved issuer terms.
+
+## Public hosting (Render free Docker service)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FDinesh0401%2Ftwo-stage-credit-card-recommendation)
+
+The root render.yaml declares one free Docker web service from develop, with /api/v2/health as the health check. No database, paid resources, secrets, or external AI key required. Review the free plan and approve deployment in your Render account. Free services may sleep when idle. A public URL is not available until the service has been deployed. GitHub Pages is optional static hosting only; it cannot run the API.
