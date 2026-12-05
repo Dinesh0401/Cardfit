@@ -65,7 +65,21 @@ def main():
             page.get_by_role("button", name="Variable spending", exact=False).click()
             expect(page.get_by_text("₹720.00", exact=True).first).to_be_visible()
             expect(page.get_by_text("Not calculated: low. Missing information is not zero cost.")).to_be_visible()
-            expect(page.locator("input")).to_have_count(0)
+            # Exercise actual visitor-entered data, not only the five fixtures.
+            page.locator('[name="amazon_monthly_inr"]').fill("10000")
+            page.locator('[name="other_online_monthly_inr"]').fill("30000")
+            page.locator('[name="offline_monthly_inr"]').fill("10000")
+            page.locator('[name="low_spend_percent"]').fill("50")
+            page.locator('[name="repayment"]').select_option("full")
+            page.locator('[name="prime"]').select_option("yes")
+            page.locator('[name="amazon_invite"]').select_option("yes")
+            page.get_by_label("I have excluded nonqualifying and uncertain purchases.").check()
+            page.get_by_role("button", name="Compare my spending").click()
+            expect(page.get_by_role("heading", name="Conditional first-year comparison")).to_be_visible()
+            expect(page.get_by_text("₹24,021.18", exact=True).first).to_be_visible()
+            page.locator('[name="repayment"]').select_option("not_full")
+            page.get_by_role("button", name="Compare my spending").click()
+            expect(page.get_by_text("Comparison paused: repayment is uncertain.", exact=False)).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "mobile layout overflows"
             assert not unexpected, unexpected
             assert not errors, errors
