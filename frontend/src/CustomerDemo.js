@@ -105,7 +105,7 @@ export default function CustomerDemo() {
           <p className="cf-muted">Checked: {sources.captured_at} · Approved real policies: {sources.approved_policy_count}</p>
           <div className="cf-grid">{sources.sources.map(s => <article className="cf-card" key={s.id}>
             <h3>{s.name}</h3>
-            <p><strong>{s.status.replaceAll('_', ' ')}</strong></p>
+            <p><strong>{s.status.replaceAll('_', ' ')}</strong>{s.failure_reason ? ' · ' + s.failure_reason.replaceAll('_', ' ') : ''}</p>
             <p>Annual fee text observations: {s.annual_fee_observations_inr.length ? s.annual_fee_observations_inr.map(v => money(v * 100)).join(', ') : 'Not extracted'}</p>
             <p className="cf-muted">Unverified — not used for ranking. {s.document_sha256 ? 'Source hash: ' + s.document_sha256.slice(0, 12) + '…' : 'No source hash.'}</p>
             <a href={s.source_url} target="_blank" rel="noopener noreferrer">Official issuer page</a>
