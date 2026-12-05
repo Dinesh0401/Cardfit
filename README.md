@@ -19,10 +19,10 @@ Higher advertised cashback does not necessarily mean greater savings. Spending c
 
 ## Solution
 
-- Personalized spending-based comparison of Amazon Pay ICICI and CASHBACK SBI Card.
+- Personalized spending-based comparison of five supported cashback cards, with a searchable live issuer directory.
 - Annual savings after fees and estimated tax.
 - Lower-spending and existing-card comparisons.
-- Live public-page monitoring across four issuer products.
+- Live product-link discovery from seven issuer websites, plus four individual issuer page checks.
 - Uncertainty-aware decision safeguards and offline ML evaluation.
 
 ## Architecture
@@ -84,6 +84,6 @@ Visit **http://localhost:8080**. No paid AI API key required.
 
 ## Scope
 
-Conditional estimates only; bank eligibility and approval are not guaranteed. The live source monitor does not automatically approve issuer policies. Only two real-card calculators are supported, and the ML benchmarks use synthetic data. Human studies are excluded from this portfolio release.
+Conditional estimates only; bank eligibility and approval are not guaranteed. The live source monitor does not automatically approve issuer policies. Five real-card calculators are supported, and the ML benchmarks use synthetic data. Human studies are excluded from this portfolio release.
 
 [Architecture](docs/architecture/phase-2-3-domain.md) · [Product model](docs/research/interactive-product-review.md) · [Hosting](docs/architecture/hosting.md) · [Branch management](docs/architecture/branch-consolidation.md)

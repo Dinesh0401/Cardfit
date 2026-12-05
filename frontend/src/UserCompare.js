@@ -5,6 +5,8 @@ const money = v => Number.isSafeInteger(v)
   : '—';
 const initial = {
   amazon_monthly_inr:'', other_online_monthly_inr:'', offline_monthly_inr:'',
+  flipkart_monthly_inr:'0', myntra_monthly_inr:'0', food_delivery_monthly_inr:'0',
+  age:'', resident_india:'unknown', max_first_year_fee_inr:'',
   low_spend_percent:'70', prime:'unknown', amazon_invite:'unknown',
   amazon_balance_use_percent:'100', repayment:'unknown',
   current_card_base_inr:'', current_card_low_inr:'', qualifying_spend_confirmed:false
@@ -14,16 +16,20 @@ const messages = {
   QUALIFYING_SPEND_UNKNOWN:'Please check which purchases to leave out.',
   TERMS_REVIEW_REQUIRED:'Card terms need updating. Please check the bank websites.'
 };
-const numeric = ['amazon_monthly_inr','other_online_monthly_inr','offline_monthly_inr',
+const numeric = ['amazon_monthly_inr','other_online_monthly_inr','offline_monthly_inr','flipkart_monthly_inr','myntra_monthly_inr','food_delivery_monthly_inr',
   'low_spend_percent','amazon_balance_use_percent','current_card_base_inr','current_card_low_inr'];
 
 function ResultCard({card, existing, invited}) {
   const base=card.scenarios.find(s=>s.scenario==='base');
   const lower=card.scenarios.find(s=>s.scenario==='lower_spend');
   const amazon=card.card_id==='amazon-pay-icici';
-  const note=amazon && invited!=='yes' ? 'Invitation needed to apply.' : 'Check eligibility with the bank.';
+  const axis=card.card_id.startsWith('axis-');
+  const note=card.eligibility_status==='NOT_MATCH'?'Does not match the listed requirements.':
+    card.eligibility_status==='CHECK_AGE_RESIDENCY'?'Enter your age and residency to check requirements.':
+    amazon && invited!=='yes'?'Invitation needed to apply.':
+    card.eligibility_status==='PUBLISHED_CRITERIA_MATCH'?'Age and residency match published requirements. Bank approval is separate.':'Check eligibility with the bank.';
   return <article className="cf-product">
-    <div className={'cf-card-art '+(amazon?'cf-amazon':'cf-sbi')} aria-hidden="true"><span>{amazon?'amazon pay':'SBI Card'}</span><span className="cf-chip">▦</span><strong>{amazon?'ICICI BANK':'CASHBACK'}</strong><span>••••</span></div>
+    <div className={'cf-card-art '+(amazon?'cf-amazon':axis?'cf-axis':'cf-sbi')} aria-hidden="true"><span>{amazon?'amazon pay':axis?'AXIS BANK':'SBI Card'}</span><span className="cf-chip">▦</span><strong>{card.name}</strong><span>••••</span></div>
     <h3>{card.name}</h3>
     <span className="cf-muted">Estimated first-year savings</span>
     <div className="cf-savings">{money(base.net_paise)}</div>
@@ -34,7 +40,7 @@ function ResultCard({card, existing, invited}) {
       {existing && <div><dt>Extra vs your card (normal)</dt><dd>{money(base.incremental_paise)}</dd></div>}
       {existing && <div><dt>Extra vs your card (less)</dt><dd>{money(lower.incremental_paise)}</dd></div>}
     </dl>
-    <p className="cf-muted">{note}</p>
+    <p className="cf-muted">{note}{card.within_fee_budget===false?" Above your fee budget.":""}</p>
     <details><summary>Bank terms &amp; breakdown</summary>
       {card.scenarios.map(s=><div key={s.scenario} className="cf-detail-row">
         <strong>{s.scenario==='base'?'Normal month spending':'Lower month spending'}</strong>
@@ -45,6 +51,27 @@ function ResultCard({card, existing, invited}) {
       {card.sources.map((url,i)=><p key={url}><a href={url} target="_blank" rel="noopener noreferrer">Official bank terms {i+1}</a></p>)}
     </details>
   </article>;
+}
+
+function PairComparison({cards}) {
+  const [first,setFirst]=useState(cards[0]?.card_id||'');
+  const [second,setSecond]=useState(cards[1]?.card_id||'');
+  const chosen=[cards.find(c=>c.card_id===first),cards.find(c=>c.card_id===second)];
+  const rows=[
+    ['Yearly savings',c=>c.scenarios[0].net_paise],
+    ['If you spend less',c=>c.scenarios[1].net_paise],
+    ['First-year fee incl. tax',c=>c.scenarios[0].fees_paise+c.scenarios[0].tax_paise],
+    ['Extra vs current card',c=>c.scenarios[0].incremental_paise]
+  ];
+  return <section className="cf-pair"><h3>Compare any two cards</h3>
+    <div className="cf-fields">
+      <label className="cf-field">Card 1<select value={first} onChange={e=>{setFirst(e.target.value);if(e.target.value===second)setSecond(cards.find(c=>c.card_id!==e.target.value).card_id);}}>{cards.map(c=><option key={c.card_id} value={c.card_id}>{c.name}</option>)}</select></label>
+      <label className="cf-field">Card 2<select value={second} onChange={e=>setSecond(e.target.value)}>{cards.filter(c=>c.card_id!==first).map(c=><option key={c.card_id} value={c.card_id}>{c.name}</option>)}</select></label>
+    </div>
+    <div className="cf-pair-grid"><strong>Estimated value</strong>{chosen.map(c=><strong key={c.card_id}>{c.name}</strong>)}
+      {rows.map(([label,fn])=><React.Fragment key={label}><span>{label}</span>{chosen.map(c=><strong key={c.card_id}>{money(fn(c))}</strong>)}</React.Fragment>)}
+    </div>
+  </section>;
 }
 
 export default function UserCompare({online,loading=false}) {
@@ -69,6 +96,10 @@ export default function UserCompare({online,loading=false}) {
         if(String(body[k]).trim()===''||!Number.isSafeInteger(Number(body[k])))throw new Error('Enter whole rupee amounts and valid percentages.');
         body[k]=Number(body[k]);
       }
+      for(const k of ['age','max_first_year_fee_inr']) {
+        body[k]=String(body[k]).trim()===''?null:Number(body[k]);
+        if(body[k]!==null&&!Number.isSafeInteger(body[k]))throw new Error('Check your age and fee budget.');
+      }
       const r=await fetch('/api/v2/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
       if(!r.ok)throw new Error(r.status===422?'Check your amounts. Total monthly spending must be ₹10 lakh or less.':'Could not connect. Try again.');
       const data=await r.json();
@@ -85,9 +116,12 @@ export default function UserCompare({online,loading=false}) {
         <legend className="cf-sr-only">Spending and card details</legend>
         <div className="cf-fields cf-spending">
           {number('amazon_monthly_inr','Amazon shopping')}
-          {number('other_online_monthly_inr','Other online shopping')}
+          {number('other_online_monthly_inr','Other online shopping (exclude stores below)')}
           {number('offline_monthly_inr','Shopping in stores')}
         </div>
+        <details className="cf-inline-help"><summary>Shopping on specific apps?</summary><p>Enter these separately, without counting them in other online shopping.</p>
+          <div className="cf-fields">{number('flipkart_monthly_inr','Flipkart')}{number('myntra_monthly_inr','Myntra')}{number('food_delivery_monthly_inr','Swiggy / Zomato food delivery')}</div>
+        </details>
         <p className="cf-muted cf-mini-assumptions">Leave out bills, fuel, rent, EMI and other excluded purchases.</p>
         <details className="cf-inline-help"><summary>See all exclusions</summary>
           <p>Only count regular eligible shopping in India. Leave out fuel, rent, bills, insurance, taxes, government payments, education, jewellery, gaming, tolls, railway bookings, wallets, gift cards, digital products, EMI and purchases you're unsure about. Check the banks' exclusions.</p>
@@ -98,6 +132,9 @@ export default function UserCompare({online,loading=false}) {
           {choice('repayment','Can you pay your bill in full each month?',[['unknown','Not sure'],['full','Yes'],['not_full','No']])}
           {choice('prime','Amazon Prime member?',[['unknown','Not sure'],['yes','Yes'],['no','No']])}
           {choice('amazon_invite','Amazon Pay ICICI invitation?',[['unknown','Not sure'],['yes','Yes'],['no','No']])}
+          <label className="cf-field">Age (optional)<input name="age" type="number" min="18" max="100" step="1" value={form.age} onChange={e=>change('age',e.target.value)}/></label>
+          {choice('resident_india','Live in India?',[['unknown','Prefer not to say'],['yes','Yes'],['no','No']])}
+          <label className="cf-field">Maximum first-year fee<select name="max_first_year_fee_inr" value={form.max_first_year_fee_inr} onChange={e=>change('max_first_year_fee_inr',e.target.value)}><option value="">Any fee</option><option value="0">₹0 only</option><option value="600">Up to ₹600</option><option value="1200">Up to ₹1,200</option></select></label>
           <label className="cf-field">Already have a credit card?<select name="existing_card" required value={existing} onChange={e=>{setExisting(e.target.value);setResult(null);setError('');}}>
             <option value="">Choose one</option><option value="none">No</option><option value="yes">Yes, I know my savings</option><option value="unknown">Yes, not sure about savings</option>
           </select></label>
@@ -122,10 +159,15 @@ export default function UserCompare({online,loading=false}) {
       <div className="cf-section-heading"><span className="cf-step">3</span><h2>Estimated yearly savings</h2></div>
       {result.status!=='CONDITIONAL_COMPARISON'?<p className="cf-note">{messages[result.status]||'Comparison unavailable.'}</p>:<>
         <p className="cf-muted">After first-year fees and estimated tax. Compare both normal and lower spending.</p>
-        <div className="cf-grid cf-product-grid">{result.cards.map(c=><ResultCard key={c.card_id} card={c} existing={existing==='yes'} invited={form.amazon_invite}/>)}</div>
-        <p className="cf-note">{result.highest_modeled_value_card_id?
-          'Highest minimum estimated extra savings: '+result.cards.find(c=>c.card_id===result.highest_modeled_value_card_id)?.name+'. Check the bank’s terms before applying.':
-          'No clear extra savings among the comparable cards. Keeping your current card or waiting may be better.'}</p>
+        <p className="cf-muted">{result.cards.length} cards calculated for your spending. More cards can be browsed in the catalog.</p>
+        <h3>Your shortlist</h3>
+        {result.shortlist?.length?<div className="cf-shortlist">{result.shortlist.slice(0,3).map((id,i)=>{
+          const c=result.cards.find(x=>x.card_id===id);
+          return <div key={id}><span>{i+1}. {c.name}</span><strong>{money(c.worst_incremental_paise)}</strong><small>Minimum extra yearly savings estimate · Check bank eligibility</small></div>;
+        })}</div>:<p className="cf-note">No clear positive match for the supplied details. Check your fee budget and eligibility.</p>}
+        <PairComparison cards={result.cards}/>
+        <h3>All calculated cards</h3>
+        <div className="cf-grid cf-product-grid">{[...result.cards].sort((a,b)=>b.worst_incremental_paise-a.worst_incremental_paise||a.card_id.localeCompare(b.card_id)).map(c=><ResultCard key={c.card_id} card={c} existing={existing==='yes'} invited={form.amazon_invite}/>)}</div>
         <p className="cf-muted">Estimates only. Bank terms apply. Terms recorded {result.terms_reviewed_on}.</p>
       </>}
       <details className="cf-inline-help"><summary>How savings are estimated</summary><ul>{result.assumptions.map(a=><li key={a}>{a}</li>)}</ul></details>

@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import './CustomerDemo.css';
 import UserCompare from './UserCompare';
+import CardCatalog from './CardCatalog';
 
 const labels = {
   first_card: ['First card', 'Unknown credit score'],
@@ -69,6 +70,7 @@ export default function CustomerDemo() {
   const [sources, setSources] = useState(null);
   const [sourceError, setSourceError] = useState(false);
   const [showExamples, setShowExamples] = useState(false);
+  const [showCatalog, setShowCatalog] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     const load = async () => {
@@ -108,15 +110,16 @@ export default function CustomerDemo() {
   },[showExamples,mode]);
   const view = report?.journeys.find(j => j.journey === selected)?.view;
   return <main className="cf-shell">
-    <nav className="cf-topbar" aria-label="Main navigation"><span className="cf-brand"><span className="cf-brand-icon" aria-hidden="true">▰</span> CardFit<span className="cf-brand-ai"> AI</span></span><button type="button" className="cf-link-btn" onClick={()=>setShowExamples(v=>!v)}>{showExamples?'Back to compare':'Examples & sources'}</button></nav>
-    <div hidden={showExamples}>
+    <nav className="cf-topbar" aria-label="Main navigation"><span className="cf-brand"><span className="cf-brand-icon" aria-hidden="true">▰</span> CardFit<span className="cf-brand-ai"> AI</span></span><div className="cf-nav-actions"><button type="button" className="cf-link-btn" onClick={()=>{setShowCatalog(v=>!v);setShowExamples(false);}}>{showCatalog?'Back to compare':'Browse cards'}</button><button type="button" className="cf-link-btn" onClick={()=>{setShowExamples(v=>!v);setShowCatalog(false);}}>{showExamples?'Back to compare':'Examples & sources'}</button></div></nav>
+    <div hidden={showExamples||showCatalog}>
       <header className="cf-hero"><span className="cf-kicker">CREDIT CARD COMPARISON</span>
         <h1>Make your spending count.</h1>
-        <p>Compare two cards and see how much you could save.</p>
+        <p>Find cards that fit your spending and compare estimated savings.</p>
       </header>
       <UserCompare online={mode === "api"} loading={mode === "loading"}/>
       <footer className="cf-footer"><span>No card numbers or bank login needed.</span><details><summary>Privacy &amp; important information</summary><p>Spending amounts are sent to calculate your results and aren't saved by this application. Hosting may retain request metadata. Estimates only; check bank terms before applying.</p></details></footer>
     </div>
+    {showCatalog && <CardCatalog online={mode==="api"}/>}
     {showExamples && <section className="cf-secondary" aria-label="Examples and sources">
       <header className="cf-hero"><h1>Examples &amp; sources</h1><p>Learn how spending, fees and repayment affect savings.</p></header>
       <nav className="cf-tabs" aria-label="Example scenarios">
