@@ -33,7 +33,8 @@ class TestGuardrailsAndRecommender(unittest.TestCase):
 
         # Prohibited phrases should be removed
         self.assertNotIn("guaranteed approval", result["validated_explanation"].lower())
-        self.assertNotIn("financial advice", result["validated_explanation"].lower())
+        body = result["validated_explanation"].removesuffix(DISCLAIMER).lower()
+        self.assertNotIn("financial advice", body)
 
         # Disclaimer should be present
         self.assertIn(DISCLAIMER, result["validated_explanation"])

@@ -1,0 +1,39 @@
+name: V2 container smoke
+on:
+  push:
+    branches: ['research/**', develop]
+  pull_request:
+    branches: [develop]
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t cardfit-demo:ci .
+      - name: Check container startup and runtime API
+        run: |
+          set -euo pipefail
+          docker run -d --name cardfit-ci -p 127.0.0.1:8080:8080 cardfit-demo:ci
+          trap 'docker logs cardfit-ci; docker rm -f cardfit-ci' EXIT
+          test "$(docker exec cardfit-ci id -u)" = 10001
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/api/v2/health > /tmp/health.json; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8080/api/v2/health > /tmp/health.json
+          curl -fsS http://127.0.0.1:8080/api/v2/journeys > /tmp/journeys.json
+          curl -fsS http://127.0.0.1:8080/ > /tmp/index.html
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          health = json.loads(Path('/tmp/health.json').read_text())
+          journeys = json.loads(Path('/tmp/journeys.json').read_text())
+          assert health['status'] == 'ok' and health['real_card_recommendations'] is False
+          assert len(journeys['journeys']) == 5 and journeys['actual_human_participants'] == 0
+          assert all(j['view']['fixture_mode'] is True for j in journeys['journeys'])
+          assert '<div id="root">' in Path('/tmp/index.html').read_text()
+          print('Container runtime and bundled frontend verified')
+          PY

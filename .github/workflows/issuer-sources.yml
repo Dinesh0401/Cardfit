@@ -1,0 +1,27 @@
+name: Public issuer source integration
+on:
+  workflow_dispatch:
+  push:
+    branches: ['research/**', develop]
+    paths:
+      - 'ml-service/src/cardfit/live_sources.py'
+      - '.github/workflows/issuer-sources.yml'
+  schedule:
+    - cron: '17 2 * * *'
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: PYTHONPATH=ml-service/src python -m cardfit.live_sources --output /tmp/cardfit-live/issuer-sources.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issuer-source-observations
+          path: /tmp/cardfit-live/issuer-sources.json
+          retention-days: 30

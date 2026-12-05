@@ -50,6 +50,7 @@ from typing import Dict, List, Optional
 sys.path.insert(0, os.path.dirname(__file__))
 
 from candidate_generation import filter_eligible_cards
+from feature_scaling import FEATURE_SCHEMA_VERSION
 from feature_engineering import (
     compute_customer_features, compute_interaction_features,
     FEATURE_COLUMNS
@@ -95,22 +96,22 @@ class TwoStageRecommender:
         if model_path is None:
             model_path = os.path.join(base_dir, "models", "best_ranking_model.pkl")
 
-        if os.path.exists(model_path):
-            self.model = joblib.load(model_path)
-            print(f"Loaded model from {model_path}")
-            
-            # Load metadata for SHAP
-            meta_path = os.path.join(os.path.dirname(model_path), "model_metadata.json")
-            if os.path.exists(meta_path):
-                with open(meta_path, 'r') as f:
-                    self.model_metadata = json.load(f)
+        self.model = None
+        self.model_metadata = {}
+        meta_path = os.path.join(os.path.dirname(model_path), "model_metadata.json")
+        if os.path.exists(model_path) and os.path.exists(meta_path):
+            with open(meta_path, encoding="utf-8") as f:
+                metadata = json.load(f)
+            if (metadata.get("feature_schema_version") == FEATURE_SCHEMA_VERSION
+                    and metadata.get("feature_columns") == FEATURE_COLUMNS):
+                # Only load trusted local artifacts; never deserialize user uploads.
+                self.model = joblib.load(model_path)
+                self.model_metadata = metadata
+                print(f"Loaded model from {model_path}")
             else:
-                self.model_metadata = {}
+                print("WARNING: incompatible feature schema; using heuristic fallback.")
         else:
-            self.model = None
-            self.model_metadata = {}
-            print(f"WARNING: Model not found at {model_path}. "
-                  "Run ranking_model.py first.")
+            print("WARNING: missing model or metadata; using heuristic fallback.")
 
         # Load card catalog
         if cards_path is None:
