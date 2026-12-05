@@ -54,7 +54,7 @@ def extract(issuer, url, prefix, raw):
             continue
         slug=u.path.rstrip("/").split("/")[-1].lower()
         # Only identifiable product links; exclude generic navigation and document links.
-        if not slug or "." in slug.replace(".page","").replace(".html","") or any(x in slug for x in EXCLUDE):
+        if not slug or "." in slug.replace(".page","").replace(".html","") or any(x in slug for x in EXCLUDE+("loan","referral","against-fixed-deposit")):
             continue
         if len(label)>100 or "credit card" not in label.lower() and "sbi card" not in label.lower():
             continue

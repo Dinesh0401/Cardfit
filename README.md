@@ -19,7 +19,7 @@ Higher advertised cashback does not necessarily mean greater savings. Spending c
 
 ## Solution
 
-- Personalized spending-based comparison of five supported cashback cards, with a searchable live issuer directory.
+- Personalized spending-based comparison of five supported cashback cards, with a searchable issuer directory and saved listings for outage resilience.
 - Annual savings after fees and estimated tax.
 - Lower-spending and existing-card comparisons.
 - Live product-link discovery from seven issuer websites, plus four individual issuer page checks.

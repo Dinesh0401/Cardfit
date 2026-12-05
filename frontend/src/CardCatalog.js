@@ -1,6 +1,39 @@
 import React,{useEffect,useState} from 'react';
-const supported=[['Amazon Pay ICICI','https://www.icici.bank.in/personal-banking/cards/credit-card/amazon-pay-credit-card/faqs'],['CASHBACK SBI Card','https://www.sbicard.com/en/personal/credit-cards/cashback-sbi-card.html'],['Axis Bank ACE','https://www.axis.bank.in/cards/credit-card/axis-bank-ace-credit-card'],['Flipkart Axis Bank','https://www.axis.bank.in/cards/credit-card/flipkart-axisbank-credit-card'],['Axis Bank Cashback','https://www.axis.bank.in/cards/credit-card/cashback-credit-card']];
-const issuers=['Axis Bank','HDFC Bank','ICICI Bank','SBI Card','HSBC','YES BANK','American Express'];
+import snapshot from './catalogSnapshot.json';
+const supported=[
+  ['Amazon Pay ICICI','ICICI Bank','https://www.icici.bank.in/personal-banking/cards/credit-card/amazon-pay-credit-card'],
+  ['CASHBACK SBI Card','SBI Card','https://www.sbicard.com/en/personal/credit-cards/cashback-sbi-card.html'],
+  ['Axis Bank ACE','Axis Bank','https://www.axis.bank.in/cards/credit-card/axis-bank-ace-credit-card'],
+  ['Flipkart Axis Bank','Axis Bank','https://www.axis.bank.in/cards/credit-card/flipkart-axisbank-credit-card'],
+  ['Axis Bank Cashback','Axis Bank','https://www.axis.bank.in/cards/credit-card/cashback-credit-card']
+];
+const issuerPages=[
+  ['Axis Bank','https://www.axis.bank.in/cards/credit-card'],['HDFC Bank','https://www.hdfc.bank.in/credit-cards'],
+  ['ICICI Bank','https://www.icici.bank.in/personal-banking/cards/credit-card'],['SBI Card','https://www.sbicard.com/en/personal/credit-cards.html'],
+  ['HSBC','https://www.hsbc.bank.in/credit-cards/'],['YES BANK','https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards'],
+  ['American Express','https://www.americanexpress.com/in/credit-cards/all-cards/?filter=credit-cards']
+];
+const keyOf=url=>{const u=new URL(url);return u.origin+u.pathname.replace(/\/$/,'');};
+function isProduct(p){
+  try{
+    const u=new URL(p.url);
+    const bank=issuerPages.find(([name])=>name===p.issuer);
+    return bank&&u.protocol==='https:'&&u.hostname===new URL(bank[1]).hostname&&!u.username&&!u.password&&
+      (u.port===''||u.port==='443')&&typeof p.name==='string'&&p.name.length<=100&&
+      !/loan|referral|against-fixed-deposit/i.test(u.pathname);
+  }catch{return false;}
+}
+export function combine(report){
+  const map=new Map();
+  const live=(report?.issuers||[]).flatMap(i=>Array.isArray(i.products)?i.products:[]);
+  for(const p of snapshot.products)if(isProduct(p))map.set(keyOf(p.url),{...p,checked:'saved'});
+  for(const p of live)if(isProduct(p))map.set(keyOf(p.url),{...p,checked:'live'});
+  for(const [name,issuer,url] of supported){
+    const old=map.get(keyOf(url));
+    map.set(keyOf(url),{name,issuer,url,checked:old?.checked||'modeled',calculable:true});
+  }
+  return [...map.values()].sort((a,b)=>a.issuer.localeCompare(b.issuer)||a.name.localeCompare(b.name));
+}
 export default function CardCatalog({online}){
   const [report,setReport]=useState(null);
   const [error,setError]=useState(false);
@@ -15,15 +48,20 @@ export default function CardCatalog({online}){
     }).catch(e=>{if(e.name!=='AbortError')setError(true);});
     return ()=>controller.abort();
   },[online]);
-  const rows=(report?.issuers||[]).flatMap(i=>i.products).filter(p=>(!bank||p.issuer===bank)&&p.name.toLowerCase().includes(query.toLowerCase()));
-  return <section className="cf-secondary"><header className="cf-hero"><h1>Browse credit cards</h1><p>Find card pages directly from bank websites.</p></header>
-    <h2>Cards with savings estimates</h2><div className="cf-bank-links">{supported.map(([name,url])=><a className="cf-bank-link" key={url} href={url} target="_blank" rel="noopener noreferrer"><span><strong>{name}</strong><small>Compare on the home page</small></span><span>↗</span></a>)}</div><h2>Explore more cards</h2><p className="cf-note">Other listings link to the bank; availability and detailed terms still need checking.</p>
-    {!online?<p>Connect to the online application to browse.</p>:error?<p role="alert">Card directory unavailable. Try again later.</p>:!report?<p role="status">Checking bank websites…</p>:<>
-      <p className="cf-muted">{report.discovered_link_count} product links found across {report.issuers.length} issuer pages. Not a complete market count. Checked {new Date(report.captured_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST.</p>
-      <div className="cf-fields"><label className="cf-field">Search cards<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search by card name"/></label><label className="cf-field">Bank<select value={bank} onChange={e=>setBank(e.target.value)}><option value="">All banks</option>{issuers.map(n=><option key={n}>{n}</option>)}</select></label></div>
-      <div className="cf-bank-links">{rows.map(p=><a className="cf-bank-link" href={p.url} key={p.url} target="_blank" rel="noopener noreferrer"><span><strong>{p.name}</strong><small>{p.issuer} · Check terms</small></span><span aria-hidden="true">↗</span></a>)}</div>
-      {!rows.length&&<p>No matching product links found.</p>}
-      <details className="cf-inline-help"><summary>All issuer websites</summary><div className="cf-bank-links">{report.issuers.map(i=><a className="cf-bank-link" key={i.issuer} href={i.url} target="_blank" rel="noopener noreferrer"><span>{i.issuer}<small>{i.products.length} links found · {i.status==='UNAVAILABLE'?'Page unavailable':'Check bank'}</small></span><span>↗</span></a>)}</div></details>
-    </>}
+  const all=combine(report);
+  const rows=all.filter(p=>(!bank||p.issuer===bank)&&(p.name+' '+p.issuer).toLowerCase().includes(query.trim().toLowerCase()));
+  return <section className="cf-secondary"><header className="cf-hero"><h1>Browse credit cards</h1><p>Explore card listings from bank websites.</p></header>
+    <div className="cf-catalog-counts"><div><strong>{all.length}</strong><span>Card listings</span></div><div><strong>{supported.length}</strong><span>With savings estimates</span></div></div>
+    <p className="cf-muted">Saved listings from 5 Dec 2026{report?' · Live bank check '+new Date(report.captured_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST':online&&!error?' · Refreshing bank links…':''}. Saved entries may no longer be available.</p>
+    {error&&<p role="status" className="cf-muted">Live refresh unavailable. Showing saved bank links.</p>}
+    <div className="cf-fields"><label className="cf-field">Search cards<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search by card or bank"/></label><label className="cf-field">Bank<select aria-label="Bank" value={bank} onChange={e=>setBank(e.target.value)}><option value="">All banks</option>{issuerPages.map(([n])=><option key={n}>{n}</option>)}</select></label></div>
+    <p className="cf-muted">Showing {rows.length} of {all.length} listings. Check current terms on the bank website.</p>
+    <div className="cf-catalog-grid">{rows.map(p=><article className="cf-listing" key={keyOf(p.url)}>
+      <div className="cf-listing-art" aria-hidden="true"><span>{p.issuer}</span><strong>▦</strong></div>
+      <h3>{p.name}</h3><p className="cf-muted">{p.calculable?'Savings estimate available':p.checked==='live'?'Bank link found today':'Saved bank link · Check availability'}</p>
+      <a href={p.url} target="_blank" rel="noopener noreferrer">View bank card ↗</a>
+    </article>)}</div>
+    {!rows.length&&<p>No matching card listings.</p>}
+    <details className="cf-inline-help"><summary>All issuer websites</summary><div className="cf-bank-links">{issuerPages.map(([issuer,url])=><a className="cf-bank-link" key={issuer} href={url} target="_blank" rel="noopener noreferrer"><span>{issuer}</span><span>↗</span></a>)}</div></details>
   </section>;
 }

@@ -115,8 +115,9 @@ export default function CustomerDemo() {
       <header className="cf-hero"><span className="cf-kicker">CREDIT CARD COMPARISON</span>
         <h1>Make your spending count.</h1>
         <p>Find cards that fit your spending and compare estimated savings.</p>
+        <button type="button" className="cf-catalog-cta" onClick={()=>setShowCatalog(true)}>Browse all credit cards →</button>
       </header>
-      <UserCompare online={mode === "api"} loading={mode === "loading"}/>
+      <UserCompare online={mode === "api"} loading={mode === "loading"} onBrowse={()=>setShowCatalog(true)}/>
       <footer className="cf-footer"><span>No card numbers or bank login needed.</span><details><summary>Privacy &amp; important information</summary><p>Spending amounts are sent to calculate your results and aren't saved by this application. Hosting may retain request metadata. Estimates only; check bank terms before applying.</p></details></footer>
     </div>
     {showCatalog && <CardCatalog online={mode==="api"}/>}

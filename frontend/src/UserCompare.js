@@ -65,8 +65,8 @@ function PairComparison({cards}) {
   ];
   return <section className="cf-pair"><h3>Compare any two cards</h3>
     <div className="cf-fields">
-      <label className="cf-field">Card 1<select value={first} onChange={e=>{setFirst(e.target.value);if(e.target.value===second)setSecond(cards.find(c=>c.card_id!==e.target.value).card_id);}}>{cards.map(c=><option key={c.card_id} value={c.card_id}>{c.name}</option>)}</select></label>
-      <label className="cf-field">Card 2<select value={second} onChange={e=>setSecond(e.target.value)}>{cards.filter(c=>c.card_id!==first).map(c=><option key={c.card_id} value={c.card_id}>{c.name}</option>)}</select></label>
+      <label className="cf-field">Card 1<select aria-label="Card 1" value={first} onChange={e=>{setFirst(e.target.value);if(e.target.value===second)setSecond(cards.find(c=>c.card_id!==e.target.value).card_id);}}>{cards.map(c=><option key={c.card_id} value={c.card_id}>{c.name}</option>)}</select></label>
+      <label className="cf-field">Card 2<select aria-label="Card 2" value={second} onChange={e=>setSecond(e.target.value)}>{cards.filter(c=>c.card_id!==first).map(c=><option key={c.card_id} value={c.card_id}>{c.name}</option>)}</select></label>
     </div>
     <div className="cf-pair-grid"><strong>Estimated value</strong>{chosen.map(c=><strong key={c.card_id}>{c.name}</strong>)}
       {rows.map(([label,fn])=><React.Fragment key={label}><span>{label}</span>{chosen.map(c=><strong key={c.card_id}>{money(fn(c))}</strong>)}</React.Fragment>)}
@@ -74,7 +74,7 @@ function PairComparison({cards}) {
   </section>;
 }
 
-export default function UserCompare({online,loading=false}) {
+export default function UserCompare({online,loading=false,onBrowse}) {
   const [form,setForm]=useState(initial);
   const [existing,setExisting]=useState('');
   const [result,setResult]=useState(null);
@@ -159,7 +159,7 @@ export default function UserCompare({online,loading=false}) {
       <div className="cf-section-heading"><span className="cf-step">3</span><h2>Estimated yearly savings</h2></div>
       {result.status!=='CONDITIONAL_COMPARISON'?<p className="cf-note">{messages[result.status]||'Comparison unavailable.'}</p>:<>
         <p className="cf-muted">After first-year fees and estimated tax. Compare both normal and lower spending.</p>
-        <p className="cf-muted">{result.cards.length} cards calculated for your spending. More cards can be browsed in the catalog.</p>
+        <p className="cf-muted">{result.cards.length} cards calculated for your spending. <button className="cf-link-btn" type="button" onClick={onBrowse}>Browse all card listings →</button></p>
         <h3>Your shortlist</h3>
         {result.shortlist?.length?<div className="cf-shortlist">{result.shortlist.slice(0,3).map((id,i)=>{
           const c=result.cards.find(x=>x.card_id===id);
