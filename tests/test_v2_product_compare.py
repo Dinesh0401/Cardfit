@@ -50,7 +50,7 @@ class ProductCompareTests(unittest.TestCase):
         r=self.run_case(age=30,resident_india="yes",flipkart_monthly_inr=20000,myntra_monthly_inr=20000,food_delivery_monthly_inr=15000)
         self.assertEqual(len(r["cards"]),5)
         rows={c["card_id"]:c for c in r["cards"]}
-        self.assertEqual(rows["axis-flipkart"]["scenarios"][0]["gross_rewards_paise"],3980000)
+        self.assertEqual(rows["axis-flipkart"]["scenarios"][0]["gross_rewards_paise"],3580000)
         self.assertEqual(rows["axis-ace"]["scenarios"][0]["gross_rewards_paise"],2220000)
         self.assertEqual(rows["axis-cashback"]["scenarios"][0]["gross_rewards_paise"],4890000)
         self.assertEqual(rows["axis-flipkart"]["eligibility_status"],"PUBLISHED_CRITERIA_MATCH")

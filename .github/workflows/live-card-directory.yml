@@ -1,0 +1,28 @@
+name: Live issuer card directory
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, develop, 'research/**']
+    paths:
+      - 'ml-service/src/cardfit/card_directory.py'
+      - '.github/workflows/live-card-directory.yml'
+  schedule:
+    - cron: '31 3 * * *'
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: PYTHONPATH=ml-service/src python -m cardfit.card_directory --output /tmp/cardfit-directory/catalog.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-card-directory
+          path: /tmp/cardfit-directory/catalog.json
+          if-no-files-found: error
+          retention-days: 30

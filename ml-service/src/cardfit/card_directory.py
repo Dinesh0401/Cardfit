@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from html.parser import HTMLParser
+from http.client import HTTPException
 from hashlib import sha256
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import Request, build_opener
@@ -88,7 +89,7 @@ def capture_directory(fetch=fetch_listing):
             row["products"]=extract(issuer,url,prefix,raw)
             row["status"]="DISCOVERED" if row["products"] else "NO_PRODUCT_LINKS"
             row["sha256"]=sha256(raw).hexdigest()
-        except (OSError,ValueError,TimeoutError):
+        except (OSError,ValueError,TimeoutError,HTTPException):
             pass
         return row
     with ThreadPoolExecutor(max_workers=7) as pool:
@@ -99,3 +100,17 @@ def capture_directory(fetch=fetch_listing):
 
 def directory_cache():
     return SourceCache(loader=capture_directory,ttl=3600)
+
+if __name__=="__main__":
+    import argparse
+    from pathlib import Path
+    from .catalog import canonical_bytes
+    p=argparse.ArgumentParser()
+    p.add_argument("--output",type=Path,required=True)
+    args=p.parse_args()
+    result=capture_directory()
+    args.output.parent.mkdir(parents=True,exist_ok=True)
+    with args.output.open("xb") as file:
+        file.write(canonical_bytes(result))
+    print("Directory capture:", [(r["issuer"],r["status"],len(r["products"])) for r in result["issuers"]])
+    print("Total discovered product links:",result["discovered_link_count"])
