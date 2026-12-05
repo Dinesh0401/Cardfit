@@ -49,6 +49,11 @@ def main():
                     route.abort()
             page.route("**/*", route_request)
             page.goto(origin + "/")
+            expect(page.get_by_role("heading", name="Your monthly spending")).to_be_visible()
+            expect(page.get_by_text("Decision data: Runtime Python API")).to_have_count(0)
+            expect(page.get_by_role("heading", name="Public issuer source monitor")).to_have_count(0)
+            expect(page.get_by_role("button", name="Compare cards")).to_be_enabled()
+            page.get_by_role("button", name="Examples & sources").click()
             expect(page.get_by_role("heading", name="Cashback comparison")).to_be_visible()
             expect(page.get_by_text("Decision data: Runtime Python API")).to_be_visible()
             expect(page.get_by_text("FETCHED UNREVIEWED", exact=True)).to_have_count(4)
@@ -65,21 +70,24 @@ def main():
             page.get_by_role("button", name="Variable spending", exact=False).click()
             expect(page.get_by_text("₹720.00", exact=True).first).to_be_visible()
             expect(page.get_by_text("Not calculated: low. Missing information is not zero cost.")).to_be_visible()
-            # Exercise actual visitor-entered data, not only the five fixtures.
+            # Return to the normal customer view and exercise actual visitor-entered data.
+            page.get_by_role("button", name="Back to compare").click()
             page.locator('[name="amazon_monthly_inr"]').fill("10000")
             page.locator('[name="other_online_monthly_inr"]').fill("30000")
             page.locator('[name="offline_monthly_inr"]').fill("10000")
+            page.get_by_text("More options", exact=True).click()
             page.locator('[name="low_spend_percent"]').fill("50")
             page.locator('[name="repayment"]').select_option("full")
             page.locator('[name="prime"]').select_option("yes")
             page.locator('[name="amazon_invite"]').select_option("yes")
-            page.get_by_label("I have excluded nonqualifying and uncertain purchases.").check()
-            page.get_by_role("button", name="Compare my spending").click()
-            expect(page.get_by_role("heading", name="Conditional first-year comparison")).to_be_visible()
+            page.locator('[name="existing_card"]').select_option("none")
+            page.get_by_label("I've left out excluded purchases.").check()
+            page.get_by_role("button", name="Compare cards").click()
+            expect(page.get_by_role("heading", name="Estimated yearly savings")).to_be_visible()
             expect(page.get_by_text("₹24,021.18", exact=True).first).to_be_visible()
             page.locator('[name="repayment"]').select_option("not_full")
-            page.get_by_role("button", name="Compare my spending").click()
-            expect(page.get_by_text("Comparison paused: repayment is uncertain.", exact=False)).to_be_visible()
+            page.get_by_role("button", name="Compare cards").click()
+            expect(page.get_by_text("Rewards may not cover interest.", exact=False)).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "mobile layout overflows"
             assert not unexpected, unexpected
             assert not errors, errors
@@ -88,7 +96,7 @@ def main():
         server.should_exit = True
         thread.join(timeout=10)
         sock.close()
-    print("Five fictional customer journeys passed browser acceptance; zero external requests.")
+    print("Customer-first interface, five examples and personal comparison passed browser acceptance; zero external requests.")
 
 
 if __name__ == "__main__":

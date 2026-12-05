@@ -76,6 +76,7 @@ export default function CustomerDemo() {
   const [mode, setMode] = useState('loading');
   const [sources, setSources] = useState(null);
   const [sourceError, setSourceError] = useState(false);
+  const [showExamples, setShowExamples] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     const load = async () => {
@@ -86,11 +87,7 @@ export default function CustomerDemo() {
         const data = validateReport(await r.json());
         setReport(data);
         setMode('api');
-        try {
-          const live = await fetch('/api/v2/sources', {signal: controller.signal});
-          if (!live.ok) throw new Error('Source monitor unavailable');
-          setSources(validateSources(await live.json()));
-        } catch (e) {if (e.name !== 'AbortError') setSourceError(true);}
+
       } catch (e) {
         if (e.name === 'AbortError') return;
         try {
@@ -98,26 +95,39 @@ export default function CustomerDemo() {
           if (!r.ok) throw new Error('Demo unavailable');
           setReport(validateReport(await r.json()));
           setMode('static');
-          try {
-            const snapshot = await fetch(process.env.PUBLIC_URL + '/issuer-sources.json', {signal: controller.signal});
-            if (!snapshot.ok) throw new Error('No snapshot');
-            setSources(validateSources(await snapshot.json()));
-          } catch (e) {if (e.name !== 'AbortError') setSourceError(true);}
+
         } catch (fallback) {if (fallback.name !== 'AbortError') setError(true);}
       }
     };
     load();
     return () => controller.abort();
   }, []);
+  useEffect(() => {
+    if (!showExamples || mode === 'loading') return;
+    const controller = new AbortController();
+    setSourceError(false);
+    setSources(null);
+    const url = mode === 'api' ? '/api/v2/sources' : process.env.PUBLIC_URL + '/issuer-sources.json';
+    fetch(url,{signal:controller.signal}).then(r=>{
+      if(!r.ok)throw new Error('Source unavailable');
+      return r.json();
+    }).then(data=>setSources(validateSources(data))).catch(e=>{if(e.name!=='AbortError')setSourceError(true);});
+    return ()=>controller.abort();
+  },[showExamples,mode]);
   const view = report?.journeys.find(j => j.journey === selected)?.view;
   return <main className="cf-shell">
-    <header><p className="cf-eyebrow">CARDFIT AI / CREDIT CARD VALUE LAB</p>
-      <h1>Find out what your spending could earn.</h1>
-      <p>Compare real published card terms using your own spending assumptions, or explore the research demonstrations below.</p></header>
-    <UserCompare online={mode === "api"}/>
-    <hr className="cf-separator"/>
-    <h2>Research examples and source monitoring</h2>
-    <aside className="cf-note">The five examples below use fictional cards. Live issuer observations are separate from the manually transcribed comparison rules. No issuer approval prediction or ML promotion.</aside>
+    <nav className="cf-topbar" aria-label="Main navigation"><span className="cf-brand"><span className="cf-brand-icon" aria-hidden="true">▰</span> CardFit<span className="cf-brand-ai"> AI</span></span><button type="button" className="cf-link-btn" onClick={()=>setShowExamples(v=>!v)}>{showExamples?'Back to compare':'Examples & sources'}</button></nav>
+    <div hidden={showExamples}>
+      <header className="cf-hero"><span className="cf-kicker">CREDIT CARD COMPARISON</span>
+        <h1>Make your spending count.</h1>
+        <p>Compare two cards and see how much you could save.</p>
+      </header>
+      <UserCompare online={mode === "api"} loading={mode === "loading"}/>
+      <footer className="cf-footer"><span>No card numbers or bank login needed.</span><details><summary>Privacy &amp; important information</summary><p>Spending amounts are sent to calculate your results and aren't saved by this application. Hosting may retain request metadata. Estimates only; check bank terms before applying.</p></details></footer>
+    </div>
+    {showExamples && <section aria-label="Examples and sources">
+    <h1>Examples &amp; sources</h1>
+    <p>Sample comparisons and issuer page checks. These examples use fictional cards.</p>
     <p className="cf-muted">Decision data: {mode === 'api' ? 'Runtime Python API' : mode === 'static' ? 'Offline build snapshot' : 'Connecting…'}</p>
     <section className="cf-sources" aria-label="Issuer source monitor">
       <h2>Public issuer source monitor</h2>
@@ -157,5 +167,6 @@ export default function CustomerDemo() {
           <div className="cf-grid">{view.cards.map(card => <Card key={card.card_id} card={card}/>)}</div>
           <p className="cf-muted">As of {view.as_of} · {view.first_year ? 'First year' : 'Recurring year'} · All values are scenario estimates, not probabilities.</p>
         </section>}
+    </section>}
   </main>;
 }
