@@ -8,10 +8,17 @@ from fastapi.staticfiles import StaticFiles
 from .customer_journeys import report
 from .live_sources import SourceCache
 from .product_compare import CompareInput, compare
+from .card_directory import directory_cache
 
-def create_app(source_cache=None, static_dir=None):
+def create_app(source_cache=None, static_dir=None, catalog_cache=None):
     app = FastAPI(title="CardFit AI research API", version="2.0", docs_url=None, redoc_url=None, openapi_url=None)
     cache = source_cache if source_cache is not None else SourceCache()
+
+    directory = catalog_cache if catalog_cache is not None else directory_cache()
+
+    @app.get('/api/v2/catalog')
+    def catalog():
+        return JSONResponse(directory.get(), headers={'Cache-Control':'no-store'})
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError):

@@ -1,0 +1,297 @@
+{
+  "schema": "cardfit-saved-directory-v1",
+  "captured_at": "2026-12-05T11:18:17.427975+00:00",
+  "source_run": 47513759118,
+  "raw_link_count": 52,
+  "excluded_nonproduct_count": 4,
+  "products": [
+    {
+      "issuer": "Axis Bank",
+      "name": "Airtel Axis Bank Credit Card",
+      "url": "https://www.axis.bank.in/cards/credit-card/airtel-axis-bank-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "Axis Bank",
+      "name": "Axis Bank Magnus Credit Card",
+      "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-magnus-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "Axis Bank",
+      "name": "Axis Bank My Zone Credit Card Lifetime Free",
+      "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-my-zone-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "Axis Bank",
+      "name": "Axis Bank MY Zone Easy Credit Card",
+      "url": "https://www.axis.bank.in/cards/credit-card/my-zone-easy-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "Axis Bank",
+      "name": "Axis Bank Rewards Credit Card",
+      "url": "https://www.axis.bank.in/cards/credit-card/rewards-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "Axis Bank",
+      "name": "Axis HORIZON Credit Card",
+      "url": "https://www.axis.bank.in/cards/credit-card/axis-horizon-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "Axis Bank",
+      "name": "Flipkart Axis Bank Credit Card",
+      "url": "https://www.axis.bank.in/cards/credit-card/flipkart-axisbank-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "Axis Bank",
+      "name": "IndianOil Axis Bank Credit Card",
+      "url": "https://www.axis.bank.in/cards/credit-card/indianoil-axis-bank-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "Axis Bank",
+      "name": "IndiGo Axis Bank Credit Card",
+      "url": "https://www.axis.bank.in/cards/credit-card/indigo-axis-bank-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "Axis Bank",
+      "name": "IndiGo Axis Bank Premium Credit Card",
+      "url": "https://www.axis.bank.in/cards/credit-card/indigo-axis-bank-premium-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "Axis Bank",
+      "name": "Neo Credit Card Lifetime Free",
+      "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-neo-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "Axis Bank",
+      "name": "Privilege Easy Credit Card",
+      "url": "https://www.axis.bank.in/cards/credit-card/privilege-easy-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "Axis Bank",
+      "name": "Select Credit Card",
+      "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-select-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Alumni Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/alumni-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "MakeMyTrip Platinum Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/makemytrip/platinum-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "HPCL Coral Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/hpcl-coral-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Chennai Super Kings Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/csk-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Expression Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/expressions-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Parakram Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/parakram-cards/parakram",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Coral Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Emirates Skywards Rubyx Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/emirates-rubyx-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "MakeMyTrip Signature Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/makemytrip/signature-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Emirates Emeralde Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/emirates-emeralde-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Rubyx Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/rubyx-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Parakram Select Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/parakram-cards/parakram-select",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Emeralde Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/emeralde-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Emirates Sapphiro Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/emirates-sapphiro",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "1838 Reserve Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/1838-reserve-icici-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Sapphiro Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/sapphiro-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Adani One Platinum Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/adani-icici-credit-card/platinum-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Amazon Pay Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/amazon-pay-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Platinum Chip Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/platinum-chip-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Coral RuPay Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-rupay-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "RuPay Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/rupay-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Adani One Signature Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/adani-icici-credit-card/signature-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "MakeMyTrip Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/makemytrip/makemytrip-icici-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "HPCL Super Saver Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/hpcl-super-saver",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "ICICI Bank",
+      "name": "Times Black Credit Card",
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/times-black-icici-credit-card",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "HSBC",
+      "name": "HSBC Live+ Credit Card",
+      "url": "https://www.hsbc.bank.in/credit-cards/products/live-plus/",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "HSBC",
+      "name": "HSBC Premier Credit Card",
+      "url": "https://www.hsbc.bank.in/credit-cards/products/premier/",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "HSBC",
+      "name": "HSBC RuPay Cashback Credit Card",
+      "url": "https://www.hsbc.bank.in/credit-cards/products/rupay-cashback-credit-card/",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "HSBC",
+      "name": "HSBC RuPay Platinum Credit Card",
+      "url": "https://www.hsbc.bank.in/credit-cards/products/rupay-platinum-credit-card/",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "HSBC",
+      "name": "HSBC Taj Credit Card",
+      "url": "https://www.hsbc.bank.in/credit-cards/products/taj/",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "HSBC",
+      "name": "HSBC TravelOne Credit Card",
+      "url": "https://www.hsbc.bank.in/credit-cards/products/travelone/",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "HSBC",
+      "name": "HSBC Visa Platinum Credit Card",
+      "url": "https://www.hsbc.bank.in/credit-cards/products/visa-platinum/",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "American Express",
+      "name": "American Express Membership Rewards Credit Card",
+      "url": "https://www.americanexpress.com/in/credit-cards/all-cards/credit-cards/membership-rewards-card/",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "American Express",
+      "name": "American Express SmartEarn Credit Card",
+      "url": "https://www.americanexpress.com/in/credit-cards/all-cards/credit-cards/smart-earn-credit-card/",
+      "status": "TERMS_NOT_CHECKED"
+    },
+    {
+      "issuer": "American Express",
+      "name": "American Express Platinum Travel Credit Card",
+      "url": "https://www.americanexpress.com/in/credit-cards/all-cards/credit-cards/platinum-travel-credit-card/",
+      "status": "TERMS_NOT_CHECKED"
+    }
+  ]
+}

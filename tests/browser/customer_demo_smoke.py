@@ -11,6 +11,7 @@ BUILD = ROOT / "frontend" / "build"
 sys.path.insert(0, str(ROOT / "ml-service" / "src"))
 from cardfit.api_v2 import create_app
 from cardfit.live_sources import SourceCache, capture
+from cardfit.card_directory import capture_directory, ISSUERS
 
 
 def main():
@@ -18,7 +19,12 @@ def main():
         raise RuntimeError("Generate the production build before testing")
     # Deterministic source transport: no issuer traffic from acceptance tests.
     cache = SourceCache(loader=lambda: capture(lambda s: (s.marker + " Annual fee: Rs. 100").encode()))
-    app = create_app(cache, str(BUILD))
+    def listing(entry):
+        if entry==ISSUERS[0]:
+            return b'<a href="/cards/credit-card/axis-bank-ace-credit-card">Axis ACE Credit Card</a>'
+        raise OSError("unavailable")
+    catalog=SourceCache(loader=lambda:capture_directory(listing))
+    app = create_app(cache, str(BUILD), catalog_cache=catalog)
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))
     origin = f"http://127.0.0.1:{sock.getsockname()[1]}"
@@ -53,6 +59,18 @@ def main():
             expect(page.get_by_text("Decision data: Runtime Python API")).to_have_count(0)
             expect(page.get_by_role("heading", name="Public issuer source monitor")).to_have_count(0)
             expect(page.get_by_role("button", name="Compare cards")).to_be_enabled()
+            page.get_by_role("button", name="Browse cards").click()
+            expect(page.get_by_role("heading", name="Browse credit cards")).to_be_visible()
+            expect(page.locator(".cf-listing")).to_have_count(51)
+            expect(page.get_by_text("Savings estimate available", exact=True)).to_have_count(5)
+            page.get_by_label("Search cards").fill("not present")
+            expect(page.get_by_text("No matching card listings.")).to_be_visible()
+            page.get_by_label("Search cards").fill("ACE")
+            expect(page.get_by_role("heading", name="Axis Bank ACE", exact=True)).to_be_visible()
+            page.get_by_label("Search cards").fill("")
+            page.get_by_label("Bank", exact=True).select_option("HSBC")
+            expect(page.locator(".cf-listing")).to_have_count(7)
+            page.get_by_role("button", name="Back to compare").click()
             page.get_by_role("button", name="Examples & sources").click()
             expect(page.get_by_role("heading", name="Cashback comparison")).to_be_visible()
             expect(page.get_by_role("heading", name="Bank websites")).to_be_visible()
@@ -86,6 +104,11 @@ def main():
             page.get_by_role("button", name="Compare cards").click()
             expect(page.get_by_role("heading", name="Estimated yearly savings")).to_be_visible()
             expect(page.get_by_text("₹24,021.18", exact=True).first).to_be_visible()
+            expect(page.get_by_role("heading", name="Compare any two cards")).to_be_visible()
+            expect(page.get_by_role("heading", name="All calculated cards")).to_be_visible()
+            expect(page.locator(".cf-product")).to_have_count(5)
+            page.get_by_label("Card 1", exact=True).select_option("axis-ace")
+            expect(page.get_by_label("Card 1", exact=True)).to_have_value("axis-ace")
             page.locator('[name="existing_card"]').select_option("unknown")
             page.get_by_role("button", name="Compare cards").click()
             expect(page.get_by_text("We won\'t assume it\'s zero.", exact=False)).to_be_visible()
