@@ -63,3 +63,11 @@ See [Phase 2–3 domain](docs/architecture/phase-2-3-domain.md) and [Phase 4 ML 
 ```sh
 PYTHONPATH=ml-service/src python -m cardfit.experiment --customers 160 --seeds 42 43 44 --output /tmp/cardfit-v2-experiments
 ```
+
+## Phase 5 scientific validation
+Run the offline counterexample suite, ablations and fresh synthetic preference experiments:
+```sh
+PYTHONPATH=ml-service/src python -m cardfit.validation --output /tmp/cardfit-validation/report.json
+PYTHONPATH=ml-service/src python -m cardfit.review_queue ml-service/data/raw/credit_cards.csv /tmp/cardfit-validation/issuer-review.json
+```
+See [validation protocol](docs/research/phase-5-validation.md). The review queue is not issuer verification. The challenger remains blocked for real users.

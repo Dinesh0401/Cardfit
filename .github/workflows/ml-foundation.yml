@@ -36,3 +36,10 @@ jobs:
           name: synthetic-preference-experiment-manifests
           path: /tmp/cardfit-v2-experiments/seed-*/manifest.json
           retention-days: 30
+      - run: PYTHONPATH=ml-service/src python -m cardfit.validation --customers 160 --seeds 45 46 47 --output /tmp/cardfit-validation/report.json
+      - run: PYTHONPATH=ml-service/src python -m cardfit.review_queue ml-service/data/raw/credit_cards.csv /tmp/cardfit-validation/issuer-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scientific-validation-and-review-queue
+          path: /tmp/cardfit-validation/*.json
+          retention-days: 30

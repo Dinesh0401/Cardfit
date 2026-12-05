@@ -4,7 +4,7 @@ from datetime import date
 import numpy as np
 
 from .catalog import CardPolicy, Evidence, RewardRule
-from .decision import Profile, Month, CardCosts, Scenario, recommend, utility
+from .decision import Profile, Month, CardCosts, Scenario, recommend
 from .experiment import (AS_OF, TOLERANCE_PAISE, run, synthetic_data, split_groups,
                          probabilities, raw_probability)
 from .challenger import bounded_order
@@ -176,3 +176,33 @@ def validate_oracles():
                          "matched_coverage": curve[common], "curve": curve, "slices": slices}
     return {"oracle_source": "internal_hand_authored_fictional_cases", "cases": len(reference_cases()),
             "ablation": summary, "fairness_status": "NOT_ESTABLISHED_NO_HUMAN_SUBGROUP_DATA"}
+
+
+def main():
+    import argparse
+    from pathlib import Path
+    import json
+    from .catalog import canonical_bytes
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--seeds", nargs="+", type=int, default=[45, 46, 47])
+    parser.add_argument("--customers", type=int, default=160)
+    args = parser.parse_args()
+    if len(set(args.seeds)) != len(args.seeds):
+        raise ValueError("unique seeds required")
+    report = {"schema": "scientific-validation-v1",
+              "protocol": "post-Phase-4 exploratory engineering validation",
+              "oracles": validate_oracles(),
+              "fresh_seed_experiments": [validate_seed(s, args.customers) for s in args.seeds],
+              "promotion_status": "BLOCKED_SYNTHETIC_ONLY",
+              "limitations": ["not independent human labels", "small fictional stress suite",
+                              "no verified issuer policies", "no population fairness claim",
+                              "seedwise bootstrap intervals are exploratory"]}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("xb") as f:
+        f.write(canonical_bytes(report))
+    print(json.dumps(report, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
