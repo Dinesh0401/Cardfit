@@ -18,7 +18,7 @@ jobs:
           cache: maven
       - run: mvn -B -f backend/pom.xml verify
   react:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,7 +35,8 @@ jobs:
         working-directory: frontend
         env:
           CI: 'true'
-      - run: python -m pip install playwright==1.51.0
+      - run: python -m pip install -r ml-service/requirements-v2.txt playwright==1.51.0
+      - run: python -m unittest discover -s tests -p 'test_v2_api.py' -v
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser/customer_demo_smoke.py
       - name: Require committed lockfile

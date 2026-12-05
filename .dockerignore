@@ -1,0 +1,7 @@
+.git
+**/node_modules
+**/__pycache__
+**/.env
+frontend/build
+frontend/public/customer-journeys.json
+ml-service/models

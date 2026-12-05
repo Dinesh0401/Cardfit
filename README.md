@@ -77,3 +77,6 @@ See [research closure review](research/phase-0-closure-review.md), [issuer-sourc
 
 ## Customer demo (default frontend)
 The React entry point now renders five fixed fictional journeys. The Python report is generated automatically by npm prestart/prebuild; Python 3.10+ must be available (set PYTHON to the executable if necessary). No real profile inputs, external services or approval claims. From frontend, run npm ci then npm start or npm run build. The legacy App.js is retained but not the default view. Cross-stack CI uses strict npm ci with the committed lockfile, builds the demo and runs five Playwright browser journeys at mobile width with no external requests allowed. Diagnostic run 47474661865 regenerated the lockfile and compiled successfully; the exact lockfile changes were committed in d379449. Final clean-install and browser verification remain pending. Actual user interviews remain pending.
+
+## V2 runtime demo and public issuer data
+See [portfolio release scope](docs/architecture/portfolio-release.md) for the API, Docker run instructions, limitations and live issuer source monitoring. Real customer interviews are explicitly out of scope for this portfolio release. Source observations are not approved issuer terms.
