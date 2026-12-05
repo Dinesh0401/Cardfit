@@ -1,0 +1,51 @@
+name: ML foundation checks
+on:
+  push:
+    branches: [main, develop, 'research/**']
+  pull_request:
+    branches: [main, develop]
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==1.26.4 pandas==2.2.3 scikit-learn==1.5.2 joblib==1.4.2
+      - run: python -m compileall -q ml-service/src tests
+      - run: python -m unittest discover -s tests -p 'test_metrics_reference.py' -v
+      - run: python -m unittest discover -s tests -p 'test_synthetic_foundation.py' -v
+      - run: python -m unittest discover -s tests -p 'test_actual_feature_parity.py' -v
+      - run: python -m unittest discover -s tests -p 'test_features.py' -v
+      - run: python -m unittest discover -s tests -p 'test_ranking.py' -v
+      - run: python -m unittest discover -s tests -p 'test_eligibility.py' -v
+      - run: python -m unittest discover -s tests -p 'test_guardrails.py' -v
+      - run: python -m unittest discover -s tests -p 'test_retrieval.py' -v
+      - run: python ml-service/src/ranking_model.py --customers 100 --seed 42 --output /tmp/cardfit-experimental
+      - run: python -m unittest discover -s tests -p 'test_cardfit_*.py' -v
+      - run: PYTHONPATH=ml-service/src python -m cardfit.ingestion ml-service/data/raw/credit_cards.csv /tmp/cardfit-catalog
+      - run: PYTHONPATH=ml-service/src python -m cardfit.experiment --customers 160 --seeds 42 43 44 --output /tmp/cardfit-v2-experiments
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-preference-experiment-manifests
+          path: /tmp/cardfit-v2-experiments/seed-*/manifest.json
+          retention-days: 30
+      - run: PYTHONPATH=ml-service/src python -m cardfit.validation --customers 160 --seeds 45 46 47 --output /tmp/cardfit-validation/report.json
+      - run: PYTHONPATH=ml-service/src python -m cardfit.review_queue ml-service/data/raw/credit_cards.csv /tmp/cardfit-validation/issuer-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scientific-validation-and-review-queue
+          path: /tmp/cardfit-validation/*.json
+          retention-days: 30
+      - run: PYTHONPATH=ml-service/src python -m cardfit.customer_journeys --output /tmp/cardfit-customer-journeys/report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fictional-customer-journeys
+          path: /tmp/cardfit-customer-journeys/report.json
+          retention-days: 30

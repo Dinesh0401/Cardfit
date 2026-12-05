@@ -1,0 +1,109 @@
+"""Browser acceptance of the built fictional-only demo; not a human study."""
+import socket
+import sys
+import uvicorn
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[2]
+BUILD = ROOT / "frontend" / "build"
+sys.path.insert(0, str(ROOT / "ml-service" / "src"))
+from cardfit.api_v2 import create_app
+from cardfit.live_sources import SourceCache, capture
+
+
+def main():
+    if not (BUILD / "customer-journeys.json").is_file():
+        raise RuntimeError("Generate the production build before testing")
+    # Deterministic source transport: no issuer traffic from acceptance tests.
+    cache = SourceCache(loader=lambda: capture(lambda s: (s.marker + " Annual fee: Rs. 100").encode()))
+    app = create_app(cache, str(BUILD))
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    origin = f"http://127.0.0.1:{sock.getsockname()[1]}"
+    server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
+    thread = Thread(target=lambda: server.run(sockets=[sock]), daemon=True)
+    thread.start()
+    from time import monotonic, sleep
+    until = monotonic() + 10
+    while not server.started and thread.is_alive() and monotonic() < until:
+        sleep(.05)
+    if not server.started:
+        server.should_exit = True
+        thread.join(timeout=5)
+        sock.close()
+        raise RuntimeError("API server did not start")
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": 390, "height": 844})
+            unexpected = []
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            def route_request(route):
+                if route.request.url.startswith(origin + "/"):
+                    route.continue_()
+                else:
+                    unexpected.append(route.request.url)
+                    route.abort()
+            page.route("**/*", route_request)
+            page.goto(origin + "/")
+            expect(page.get_by_role("heading", name="Your monthly spending")).to_be_visible()
+            expect(page.get_by_text("Decision data: Runtime Python API")).to_have_count(0)
+            expect(page.get_by_role("heading", name="Public issuer source monitor")).to_have_count(0)
+            expect(page.get_by_role("button", name="Compare cards")).to_be_enabled()
+            page.get_by_role("button", name="Examples & sources").click()
+            expect(page.get_by_role("heading", name="Cashback comparison")).to_be_visible()
+            expect(page.get_by_role("heading", name="Bank websites")).to_be_visible()
+            expect(page.get_by_text("Page reached", exact=True)).to_have_count(4)
+            expect(page.get_by_text("FETCHED UNREVIEWED", exact=True)).to_have_count(0)
+            expect(page.get_by_text("₹9,600.00", exact=True).first).to_be_visible()
+            expect(page.get_by_text("₹6,020.00", exact=True).first).to_be_visible()
+            page.get_by_role("button", name="First card", exact=False).click()
+            expect(page.get_by_text("No new card suggested", exact=True)).to_be_visible()
+            expect(page.get_by_text("A missing credit score", exact=False)).to_be_visible()
+            page.get_by_role("button", name="Repayment uncertainty", exact=False).click()
+            expect(page.get_by_text("interest can outweigh rewards", exact=False)).to_be_visible()
+            page.get_by_role("button", name="Existing card", exact=False).click()
+            expect(page.get_by_text("No new card suggested", exact=True)).to_be_visible()
+            expect(page.get_by_text("You may save more by keeping your current card.", exact=True)).to_be_visible()
+            page.get_by_role("button", name="Variable spending", exact=False).click()
+            expect(page.get_by_text("₹720.00", exact=True).first).to_be_visible()
+            expect(page.get_by_text("Not enough information to calculate.", exact=True)).to_be_visible()
+            # Return to the normal customer view and exercise actual visitor-entered data.
+            page.get_by_role("button", name="Back to compare").click()
+            page.locator('[name="amazon_monthly_inr"]').fill("10000")
+            page.locator('[name="other_online_monthly_inr"]').fill("30000")
+            page.locator('[name="offline_monthly_inr"]').fill("10000")
+            page.get_by_text("More options", exact=True).click()
+            page.locator('[name="low_spend_percent"]').fill("50")
+            page.locator('[name="repayment"]').select_option("full")
+            page.locator('[name="prime"]').select_option("yes")
+            page.locator('[name="amazon_invite"]').select_option("yes")
+            page.locator('[name="existing_card"]').select_option("none")
+            page.get_by_label("I've left out excluded purchases.").check()
+            page.get_by_role("button", name="Compare cards").click()
+            expect(page.get_by_role("heading", name="Estimated yearly savings")).to_be_visible()
+            expect(page.get_by_text("₹24,021.18", exact=True).first).to_be_visible()
+            page.locator('[name="existing_card"]').select_option("unknown")
+            page.get_by_role("button", name="Compare cards").click()
+            expect(page.get_by_text("We won\'t assume it\'s zero.", exact=False)).to_be_visible()
+            expect(page.get_by_role("heading", name="Estimated yearly savings")).to_have_count(0)
+            page.locator('[name="existing_card"]').select_option("none")
+            page.locator('[name="repayment"]').select_option("not_full")
+            page.get_by_role("button", name="Compare cards").click()
+            expect(page.get_by_text("Rewards may not cover interest.", exact=False)).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "mobile layout overflows"
+            assert not unexpected, unexpected
+            assert not errors, errors
+            browser.close()
+    finally:
+        server.should_exit = True
+        thread.join(timeout=10)
+        sock.close()
+    print("Customer-first interface, five examples and personal comparison passed browser acceptance; zero external requests.")
+
+
+if __name__ == "__main__":
+    main()
