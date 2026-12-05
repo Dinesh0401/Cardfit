@@ -43,29 +43,21 @@ function validateSources(snapshot) {
   return snapshot;
 }
 
-function Card({card}) {
-  return <article className="cf-card">
-    <div className="cf-card-head"><h3>{names[card.card_id]}</h3>
-      <span className="cf-tag">{card.rank ? 'Demo rank ' + card.rank : 'Not ranked'} · {card.eligibility}</span></div>
-    <p><strong>{card.heading}</strong></p>
-    <p>{card.next_step}</p>
-    <ul>{card.details.map(d => <li key={d}>{d}</li>)}</ul>
-    <dl className="cf-metrics">
-      <div><dt>Conservative incremental value</dt><dd>{money(card.worst_incremental_paise)}</dd></div>
-      <div><dt>Best supplied scenario</dt><dd>{money(card.best_incremental_paise)}</dd></div>
-    </dl>
-    {card.breakdowns.map(b => <details key={b.scenario} open>
-      <summary>{b.scenario.replaceAll('_',' ')} — {money(b.net_paise)} annual net</summary>
-      <dl className="cf-breakdown">
-        {[[ 'Rewards', b.rewards_paise], ['Fees', b.fees_paise], ['Taxes', b.tax_paise],
-          ['Interest', b.interest_paise], ['Other costs', b.other_cost_paise],
-          ['Existing alternative', b.alternative_net_paise], ['Incremental value', b.incremental_paise]]
-          .map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{money(value)}</dd></div>)}
-      </dl>
-    </details>)}
-    {card.not_calculated_scenarios.length > 0 &&
-      <p className="cf-note">Not calculated: {card.not_calculated_scenarios.join(', ')}. Missing information is not zero cost.</p>}
-    <small>Policy {card.policy_version} · Fictional evidence date {card.evidence.verified_on}</small>
+const exampleNotes = {
+  first_card: 'A missing credit score can make it hard to check eligibility. It does not mean a bank has rejected you.',
+  cashback_caps: 'A lower cashback rate can save more when another card has a limit and yearly fees.',
+  repayment_risk: 'If you cannot pay the bill in full, interest can outweigh rewards.',
+  existing_card: 'You may save more by keeping your current card.',
+  variable_spend: 'Check what happens when you spend less. Missing costs can change the answer.'
+};
+
+function ExampleCard({card}) {
+  const display=card.worst_incremental_paise;
+  return <article className="cf-card cf-example-card">
+    <h3>{names[card.card_id]}</h3>
+    <span className="cf-muted">Estimated extra savings per year</span>
+    <div className="cf-savings">{money(display)}</div>
+    {display===null&&<p className="cf-muted">Not enough information to calculate.</p>}
   </article>;
 }
 
@@ -125,48 +117,31 @@ export default function CustomerDemo() {
       <UserCompare online={mode === "api"} loading={mode === "loading"}/>
       <footer className="cf-footer"><span>No card numbers or bank login needed.</span><details><summary>Privacy &amp; important information</summary><p>Spending amounts are sent to calculate your results and aren't saved by this application. Hosting may retain request metadata. Estimates only; check bank terms before applying.</p></details></footer>
     </div>
-    {showExamples && <section aria-label="Examples and sources">
-    <h1>Examples &amp; sources</h1>
-    <p>Sample comparisons and issuer page checks. These examples use fictional cards.</p>
-    <p className="cf-muted">Decision data: {mode === 'api' ? 'Runtime Python API' : mode === 'static' ? 'Offline build snapshot' : 'Connecting…'}</p>
-    <section className="cf-sources" aria-label="Issuer source monitor">
-      <h2>Public issuer source monitor</h2>
-      <p>{mode === 'api' ? 'Official public pages, refreshed on server requests at most once per hour.' : 'Saved source observations, not a live feed. Check the capture timestamp.'} Fetch results are not approved product terms.</p>
-      {sourceError ? <p role="alert">Source monitor unavailable. No real cards will be ranked.</p> :
-        !sources ? <p role="status">Checking source availability…</p> :
-        <>
-          <p className="cf-muted">Checked: {sources.captured_at} · Approved real policies: {sources.approved_policy_count}</p>
-          <div className="cf-grid">{sources.sources.map(s => <article className="cf-card" key={s.id}>
-            <h3>{s.name}</h3>
-            <p><strong>{s.status.replaceAll('_', ' ')}</strong>{s.failure_reason ? ' · ' + s.failure_reason.replaceAll('_', ' ') : ''}</p>
-            <p>Annual fee text observations: {s.annual_fee_observations_inr.length ? s.annual_fee_observations_inr.map(v => money(v * 100)).join(', ') : 'Not extracted'}</p>
-            <p className="cf-muted">Unverified — not used for ranking. {s.document_sha256 ? 'Source hash: ' + s.document_sha256.slice(0, 12) + '…' : 'No source hash.'}</p>
-            <a href={s.source_url} target="_blank" rel="noopener noreferrer">Official issuer page</a>
-          </article>)}</div>
-        </>}
-    </section>
-    <nav className="cf-tabs" aria-label="Fictional customer journey">
-      {Object.entries(labels).map(([key, [title, detail]]) => <button key={key}
-        aria-pressed={key === selected} onClick={() => setSelected(key)}>
-        <strong>{title}</strong><span>{detail}</span></button>)}
-    </nav>
-    {error ? <p role="alert">The demo report could not be loaded. Regenerate it and rebuild.</p> :
-      !view ? <p role="status">Loading validated demo scenarios…</p> :
-        <section aria-live="polite">
+    {showExamples && <section className="cf-secondary" aria-label="Examples and sources">
+      <header className="cf-hero"><h1>Examples &amp; sources</h1><p>Learn how spending, fees and repayment affect savings.</p></header>
+      <nav className="cf-tabs" aria-label="Example scenarios">
+        {Object.entries(labels).map(([key,[title]])=><button key={key} aria-pressed={key===selected} onClick={()=>setSelected(key)}><strong>{title}</strong></button>)}
+      </nav>
+      {error?<p role="alert">Examples unavailable.</p>:!view?<p role="status">Loading examples…</p>:
+        <section className="cf-card" aria-live="polite">
           <h2>{labels[selected][0]}</h2>
-          <p className="cf-decision">{view.status === 'RECOMMEND' ? 'Positive value in fictional comparison' : 'No new card recommendation'}</p>
-          <p>{view.summary}</p>
-          <article className="cf-card"><h3>Fictional assumptions</h3>
-            <p>Monthly income: {money(view.fictional_inputs.income_paise)} · Credit score: {view.fictional_inputs.credit_score ?? "Unknown"} · Age: {view.fictional_inputs.age} · Employment: {view.fictional_inputs.employment}</p>
-            <p>Full repayment assumption: {view.fictional_inputs.repayment_safe ? "Yes" : "Not established"}</p>
-            {view.fictional_inputs.spending_scenarios.map(s => <p key={s.name}>{s.name}: {money(s.annual_qualifying_spend_paise)} annual qualifying spending</p>)}
-          </article>
-          <article className="cf-card"><h3>Keep the current alternative</h3>
-            {view.alternatives.map(a => <p key={a.scenario}>{a.scenario}: {money(a.net_paise)} annual net</p>)}
-          </article>
-          <div className="cf-grid">{view.cards.map(card => <Card key={card.card_id} card={card}/>)}</div>
-          <p className="cf-muted">As of {view.as_of} · {view.first_year ? 'First year' : 'Recurring year'} · All values are scenario estimates, not probabilities.</p>
+          <p className="cf-muted">Illustrative example with made-up cards.</p>
+          <p>{exampleNotes[selected]}</p>
+          <p className="cf-decision">{view.status==='RECOMMEND'?'Potential savings':'No new card suggested'}</p>
+          <div className="cf-grid">{view.cards.map(card=><ExampleCard key={card.card_id} card={card}/>)}</div>
+          <p className="cf-muted">Example amounts are not actual bank offers.</p>
         </section>}
+      <section className="cf-sources" aria-label="Bank websites">
+        <h2>Bank websites</h2>
+        <p>Open the bank's website for current offers and rules.</p>
+        {sourceError?<p role="status">Bank page checks unavailable.</p>:!sources?<p role="status">Loading bank links…</p>:
+          <>
+            <p className="cf-muted">{mode==='static'?'Saved page check':'Page check'}: {new Date(sources.captured_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'})} IST. Page availability does not confirm current terms.</p>
+            <div className="cf-bank-links">{sources.sources.map(s=><a className="cf-bank-link" key={s.id} href={s.source_url} target="_blank" rel="noopener noreferrer">
+              <span><strong>{s.name}</strong><small>{s.status==='FETCHED_UNREVIEWED'?'Page reached':s.status==='PRODUCT_NOT_CONFIRMED'?'Page needs checking':'Page unavailable'}</small></span><span aria-hidden="true">↗</span>
+            </a>)}</div>
+          </>}
+      </section>
     </section>}
   </main>;
 }

@@ -88,7 +88,8 @@ export default function UserCompare({online,loading=false}) {
           {number('other_online_monthly_inr','Other online shopping')}
           {number('offline_monthly_inr','Shopping in stores')}
         </div>
-        <details className="cf-inline-help"><summary>What should I leave out?</summary>
+        <p className="cf-muted cf-mini-assumptions">Leave out bills, fuel, rent, EMI and other excluded purchases.</p>
+        <details className="cf-inline-help"><summary>See all exclusions</summary>
           <p>Only count regular eligible shopping in India. Leave out fuel, rent, bills, insurance, taxes, government payments, education, jewellery, gaming, tolls, railway bookings, wallets, gift cards, digital products, EMI and purchases you're unsure about. Check the banks' exclusions.</p>
         </details>
         <label className="cf-check"><input type="checkbox" checked={form.qualifying_spend_confirmed} onChange={e=>change('qualifying_spend_confirmed',e.target.checked)}/> I've left out excluded purchases.</label>
@@ -112,7 +113,7 @@ export default function UserCompare({online,loading=false}) {
             {number('amazon_balance_use_percent','Amazon rewards you can use (%)',0,100)}
           </div><p className="cf-muted">Default: 70% of normal spending and full use of Amazon Pay rewards. No new Prime fee included.</p>
         </details>
-        <p className="cf-muted cf-mini-assumptions">Estimates use 12 months, including a lower-spending case (currently {form.low_spend_percent}%). Amazon rewards usable: {form.amazon_balance_use_percent}%.</p>
+        <p className="cf-muted cf-mini-assumptions">Lower-spend estimate: {form.low_spend_percent}% of usual. Amazon rewards usable: {form.amazon_balance_use_percent}%.</p>
         <button className="cf-primary" type="submit">{busy?'Comparing…':'Compare cards'}</button>
       </fieldset>
     </form>
@@ -123,9 +124,9 @@ export default function UserCompare({online,loading=false}) {
         <p className="cf-muted">After first-year fees and estimated tax. Compare both normal and lower spending.</p>
         <div className="cf-grid cf-product-grid">{result.cards.map(c=><ResultCard key={c.card_id} card={c} existing={existing==='yes'} invited={form.amazon_invite}/>)}</div>
         <p className="cf-note">{result.highest_modeled_value_card_id?
-          'Higher estimated extra savings in both spending cases: '+result.cards.find(c=>c.card_id===result.highest_modeled_value_card_id)?.name+'. Check the bank’s eligibility and terms.':
+          'Highest minimum estimated extra savings: '+result.cards.find(c=>c.card_id===result.highest_modeled_value_card_id)?.name+'. Check the bank’s terms before applying.':
           'No clear extra savings among the comparable cards. Keeping your current card or waiting may be better.'}</p>
-        <p className="cf-muted">Estimates, not guaranteed savings or card approval. Bank terms recorded {result.terms_reviewed_on}.</p>
+        <p className="cf-muted">Estimates only. Bank terms apply. Terms recorded {result.terms_reviewed_on}.</p>
       </>}
       <details className="cf-inline-help"><summary>How savings are estimated</summary><ul>{result.assumptions.map(a=><li key={a}>{a}</li>)}</ul></details>
     </section>}

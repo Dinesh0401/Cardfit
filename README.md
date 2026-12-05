@@ -91,3 +91,5 @@ The primary dashboard now accepts approximate qualifying monthly retail spending
 
 ## Customer-first interface
 The home page focuses on shopping amounts and estimated yearly savings. Research examples, source checks and detailed calculation assumptions are accessible separately or on demand. The visitor must explicitly state whether they have an existing card; unknown existing-card savings are never silently treated as zero. The live API and numerical policy gates are unchanged.
+
+The public examples and bank-link screen also uses plain language. Raw source hashes, approval counts, ML status and technical reason codes remain available through the original API and engineering documentation; they are not displayed in the consumer interface. Bank page availability is not a policy verification signal.
