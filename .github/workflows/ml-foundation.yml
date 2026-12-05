@@ -43,3 +43,9 @@ jobs:
           name: scientific-validation-and-review-queue
           path: /tmp/cardfit-validation/*.json
           retention-days: 30
+      - run: PYTHONPATH=ml-service/src python -m cardfit.customer_journeys --output /tmp/cardfit-customer-journeys/report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fictional-customer-journeys
+          path: /tmp/cardfit-customer-journeys/report.json
+          retention-days: 30
