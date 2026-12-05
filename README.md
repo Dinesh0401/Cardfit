@@ -71,3 +71,6 @@ PYTHONPATH=ml-service/src python -m cardfit.validation --output /tmp/cardfit-val
 PYTHONPATH=ml-service/src python -m cardfit.review_queue ml-service/data/raw/credit_cards.csv /tmp/cardfit-validation/issuer-review.json
 ```
 See [validation protocol](docs/research/phase-5-validation.md). The review queue is not issuer verification. The challenger remains blocked for real users.
+
+## Phase 0–2 closure review
+See [research closure review](research/phase-0-closure-review.md), [issuer-source triage](docs/audit/issuer-source-triage.md) and [phase gates](docs/audit/phase-0-2-gates.md). The new Gold admission path requires source bytes, complete field references and two distinct trusted reviewer attestations. It is an offline integrity gate, not reviewer authentication or independent issuer verification. The legacy cross-stack workflow runs Java verification, React build and SQL smoke tests separately; these are not an end-to-end serving test. The SQL schema drops tables and must only run in a disposable environment.
