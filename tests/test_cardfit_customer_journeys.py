@@ -20,13 +20,16 @@ class TestCustomerJourneys(unittest.TestCase):
     def test_unknown_credit_score_not_rejection(self):
         view = self.views["first_card"]
         self.assertEqual(view["status"], "ABSTAIN")
+        self.assertIsNone(view["fictional_inputs"]["credit_score"])
         for c in view["cards"]:
             self.assertEqual(c["eligibility"], "UNKNOWN")
             self.assertIn("not a rejection", " ".join(c["details"]))
             self.assertIsNone(c["rank"])
 
     def test_reward_cap_and_tax_breakdown(self):
-        a, b = self.views["cashback_caps"]["cards"]
+        view = self.views["cashback_caps"]
+        self.assertEqual(view["fictional_inputs"]["spending_scenarios"][0]["annual_qualifying_spend_paise"], 48000000)
+        a, b = view["cards"]
         self.assertEqual(a["card_id"], "DEMO-2PCT")
         self.assertEqual(a["breakdowns"][0]["net_paise"], 960000)
         self.assertEqual(b["breakdowns"][0]["rewards_paise"], 720000)

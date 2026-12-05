@@ -21,7 +21,7 @@ export function validateReport(report) {
       !report.journeys.every(j => Object.hasOwn(labels, j.journey) &&
         j.view?.fixture_mode === true && ['RECOMMEND', 'ABSTAIN'].includes(j.view.status) &&
         Array.isArray(j.view.cards) && j.view.cards.every(c => Object.hasOwn(names,c.card_id)) &&
-        Array.isArray(j.view.alternatives))) throw new Error('Unexpected demo report');
+        Array.isArray(j.view.alternatives) && Array.isArray(j.view.fictional_inputs?.spending_scenarios))) throw new Error('Unexpected demo report');
   return report;
 }
 
@@ -80,6 +80,11 @@ export default function CustomerDemo() {
           <h2>{labels[selected][0]}</h2>
           <p className="cf-decision">{view.status === 'RECOMMEND' ? 'Positive value in fictional comparison' : 'No new card recommendation'}</p>
           <p>{view.summary}</p>
+          <article className="cf-card"><h3>Fictional assumptions</h3>
+            <p>Monthly income: {money(view.fictional_inputs.income_paise)} · Credit score: {view.fictional_inputs.credit_score ?? "Unknown"} · Age: {view.fictional_inputs.age} · Employment: {view.fictional_inputs.employment}</p>
+            <p>Full repayment assumption: {view.fictional_inputs.repayment_safe ? "Yes" : "Not established"}</p>
+            {view.fictional_inputs.spending_scenarios.map(s => <p key={s.name}>{s.name}: {money(s.annual_qualifying_spend_paise)} annual qualifying spending</p>)}
+          </article>
           <article className="cf-card"><h3>Keep the current alternative</h3>
             {view.alternatives.map(a => <p key={a.scenario}>{a.scenario}: {money(a.net_paise)} annual net</p>)}
           </article>

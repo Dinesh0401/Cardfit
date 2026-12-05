@@ -74,3 +74,6 @@ See [validation protocol](docs/research/phase-5-validation.md). The review queue
 
 ## Phase 0–2 closure review
 See [research closure review](research/phase-0-closure-review.md), [issuer-source triage](docs/audit/issuer-source-triage.md) and [phase gates](docs/audit/phase-0-2-gates.md). The new Gold admission path requires source bytes, complete field references and two distinct trusted reviewer attestations. It is an offline integrity gate, not reviewer authentication or independent issuer verification. The legacy cross-stack workflow runs Java verification, React build and SQL smoke tests separately; these are not an end-to-end serving test. The SQL schema drops tables and must only run in a disposable environment.
+
+## Customer demo (default frontend)
+The React entry point now renders five fixed fictional journeys. The Python report is generated automatically by npm prestart/prebuild; Python 3.10+ must be available (set PYTHON to the executable if necessary). No real profile inputs, external services or approval claims. From frontend, run npm ci then npm start or npm run build. The legacy App.js is retained but not the default view. Cross-stack CI diagnoses npm lock drift, verifies a clean install and build, then fails if the generated lock differs from the committed one. Actual user interviews and browser-level acceptance remain pending.

@@ -26,12 +26,28 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      # Repair diagnostic: capture the exact npm-generated diff; do not silently accept drift.
+      - name: Diagnose lockfile drift
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          git diff -- package-lock.json
+        working-directory: frontend
       - run: npm ci
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
         env:
           CI: 'true'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regenerated-frontend-lockfile
+          path: frontend/package-lock.json
+      - name: Require committed lockfile
+        run: git diff --exit-code -- frontend/package-lock.json
   sql:
     runs-on: ubuntu-latest
     services:

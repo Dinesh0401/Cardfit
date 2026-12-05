@@ -35,7 +35,15 @@ def journeys():
          "RECOMMEND", (a.card_id,)),
     ]
     for name, profile, scenarios, expected_status, expected_ids in cases:
-        yield name, customer_view(profile, policies, scenarios, AS_OF, first_year=True, allow_fixture=True), expected_status, expected_ids
+        view = customer_view(profile, policies, scenarios, AS_OF, first_year=True, allow_fixture=True)
+        view["fictional_inputs"] = {
+            "income_paise": profile.income_paise, "credit_score": profile.credit_score,
+            "age": profile.age, "employment": profile.employment_type,
+            "repayment_safe": profile.repayment_safe,
+            "spending_scenarios": [{"name": s.name, "annual_qualifying_spend_paise":
+                sum(amount for m in s.months for _, amount in m.spending)} for s in scenarios],
+        }
+        yield name, view, expected_status, expected_ids
 
 
 def report():
