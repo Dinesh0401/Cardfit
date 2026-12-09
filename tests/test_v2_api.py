@@ -26,3 +26,16 @@ class TestV2API(unittest.TestCase):
         self.assertEqual(r.json()["approved_policy_count"], 0)
         self.assertTrue(all(not s["eligible_for_recommendation"] for s in r.json()["sources"]))
         self.assertEqual(self.client.post("/api/v2/sources", json={"url": "https://example.invalid"}).status_code, 405)
+
+    def test_health_discloses_serving_boundaries(self):
+        from unittest.mock import patch
+        with patch.dict("os.environ", {"RENDER_GIT_COMMIT":"a"*40}):
+            r=self.client.get("/api/v2/health")
+        body=r.json()
+        self.assertEqual(r.headers["cache-control"],"no-store")
+        self.assertEqual(body["calculation_mode"],"deterministic_two_stage")
+        self.assertIs(body["ml_serving"],False)
+        self.assertEqual(body["release_revision"],"a"*40)
+        self.assertEqual(body["review_by"],"2027-01-04")
+        with patch.dict("os.environ", {"RENDER_GIT_COMMIT":"untrusted string"}):
+            self.assertIsNone(self.client.get("/api/v2/health").json()["release_revision"])
