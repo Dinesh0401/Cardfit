@@ -8,12 +8,7 @@ from typing import Literal
 
 REVIEWED_ON = date(2026, 12, 5)
 REVIEW_BY = date(2027, 1, 4)
-ICICI_URL = "https://www.icici.bank.in/personal-banking/cards/credit-card/amazon-pay-credit-card/faqs"
-SBI_NOTICE = "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/cashback-revised.pdf"
-SBI_FEES = "https://www.sbicard.com/en/most-important-terms-and-conditions.page"
-ACE_URL = "https://www.axis.bank.in/cards/credit-card/axis-bank-ace-credit-card"
-FLIPKART_URL = "https://www.axis.bank.in/cards/credit-card/flipkart-axisbank-credit-card"
-AXIS_CASHBACK_URL = "https://www.axis.bank.in/cards/credit-card/cashback-credit-card"
+from .issuer_documents import ICICI_URL, SBI_NOTICE, SBI_FEES, ACE_URL, FLIPKART_URL, AXIS_CASHBACK_URL
 
 class CompareInput(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)

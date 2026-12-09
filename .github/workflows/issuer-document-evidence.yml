@@ -1,0 +1,23 @@
+name: Issuer document evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: ['research/issuer-evidence-release']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: PYTHONPATH=ml-service/src python -m cardfit.issuer_archive --output /tmp/cardfit-issuer-archive
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unreviewed-issuer-document-evidence
+          path: /tmp/cardfit-issuer-archive/
+          retention-days: 30
+          if-no-files-found: error

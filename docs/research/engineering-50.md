@@ -27,13 +27,13 @@ Status labels: **implemented** means source code exists on the sprint branch, no
 | 21 | Frontend | Prevent submission while busy/offline | implemented |
 | 22 | Frontend | Display policy review deadline | implemented |
 | 23 | Frontend | Screen-reader review with human users | pending |
-| 24 | Frontend | Safari and Firefox cross-browser matrix | pending |
-| 25 | Frontend | Reduced bandwidth performance measurement | pending |
+| 24 | Frontend | WebKit and Firefox engine matrix | passed in Linux CI (not physical Safari) |
+| 25 | Frontend | Reduced bandwidth performance measurement | passed in controlled Chromium CI |
 | 26 | Data | Reject empty catalog names | implemented |
 | 27 | Data | Reject mismatched live issuer identity | implemented |
 | 28 | Data | Never trust incoming calculable flags | implemented |
 | 29 | Data | Reject invalid catalog timestamps | implemented |
-| 30 | Data | Archive current issuer terms with hashes | pending |
+| 30 | Data | Archive issuer responses with hashes | capture pipeline implemented; semantic review pending |
 | 31 | Data | Independent field-level policy attestations | blocked |
 | 32 | Data | Validate issuer discovery false positives | pending |
 | 33 | Data | Review current issuer-link availability | pending |
@@ -42,7 +42,7 @@ Status labels: **implemented** means source code exists on the sprint branch, no
 | 36 | ML | Compare calibrated vs uncalibrated models on real labels | blocked |
 | 37 | ML | Assess subgroup performance | blocked |
 | 38 | ML | Estimate utility regret on real profiles | blocked |
-| 39 | ML | Define drift and promotion criteria | pending |
+| 39 | ML | Define drift and promotion criteria | implemented, provisional offline screen |
 | 40 | ML | Keep live ML promotion disabled until evidence | implemented |
 | 41 | Testing | Fifty individually named financial boundary tests | implemented |
 | 42 | Testing | Malformed-response browser regression | implemented |
