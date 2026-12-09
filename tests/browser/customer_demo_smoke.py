@@ -84,13 +84,18 @@ def main():
             page.emulate_media(reduced_motion="reduce")
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
             assert page.locator(".cf-scene-caption").evaluate("(el)=>el.getBoundingClientRect().top > document.querySelector('.cf-scene-tag').getBoundingClientRect().bottom"), "scene caption overlaps tag"
+            assert page.locator(".cf-scene-caption").evaluate("(el)=>el.getBoundingClientRect().top > Math.max(...Array.from(document.querySelectorAll('.cf-metal-card'), c=>c.getBoundingClientRect().bottom))"), "scene caption overlaps card art"
             screenshot(page, "01-mobile-home")
             page.emulate_media(reduced_motion="no-preference")
             page.get_by_role("button", name="Online shopping", exact=True).click()
             expect(page.locator('[name="other_online_monthly_inr"]')).to_be_focused()
             page.get_by_role("button", name="Start comparison").click()
             expect(page.locator("#compare-title")).to_be_focused()
+            page.emulate_media(reduced_motion="reduce")
+            page.evaluate("document.getElementById('compare-title').scrollIntoView({block:'start',behavior:'instant'})")
+            assert page.locator("#compare-title").evaluate("(e)=>e.getBoundingClientRect().top >= 0 && e.getBoundingClientRect().top < 150")
             screenshot(page, "06-mobile-open-form")
+            page.emulate_media(reduced_motion="no-preference")
             page.set_viewport_size({"width": 1280, "height": 900})
             page.evaluate("window.scrollTo(0,0)")
             scene = page.locator(".cf-scene")
@@ -106,6 +111,7 @@ def main():
             assert page.locator(".cf-scene-stage").evaluate("(el)=>getComputedStyle(el).transform") == "none"
             page.evaluate("window.scrollTo(0,0)")
             assert page.locator(".cf-scene-caption").evaluate("(el)=>el.getBoundingClientRect().top > document.querySelector('.cf-scene-tag').getBoundingClientRect().bottom"), "scene caption overlaps tag"
+            assert page.locator(".cf-scene-caption").evaluate("(el)=>el.getBoundingClientRect().top > Math.max(...Array.from(document.querySelectorAll('.cf-metal-card'), c=>c.getBoundingClientRect().bottom))"), "scene caption overlaps card art"
             page.evaluate("document.activeElement.blur()")
             screenshot(page, "02-desktop-home")
             page.emulate_media(reduced_motion="no-preference")
