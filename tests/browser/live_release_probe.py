@@ -22,6 +22,9 @@ def main():
         assert response and response.ok
         expect(page.get_by_role("heading",name="Your monthly spending")).to_be_visible(timeout=30000)
         expect(page.get_by_role("button",name="Compare cards")).to_be_enabled(timeout=30000)
+        editorial=page.locator(".cf-editorial").count()==1 and page.locator(".cf-workspace").evaluate("(e)=>getComputedStyle(e).borderRadius")== "0px"
+        if os.getenv("CARDFIT_REQUIRE_EDITORIAL")=="1":
+            assert editorial, "Open editorial layout not deployed"
         immersive=page.locator(".cf-metal-card").count()==2
         print("Immersive UI deployed:",immersive,flush=True)
         for k,v in {"amazon_monthly_inr":"10000","other_online_monthly_inr":"30000","offline_monthly_inr":"10000"}.items():
@@ -55,7 +58,7 @@ def main():
         page.get_by_role("button",name="Examples & sources").click()
         expect(page.get_by_role("heading",name="Cashback comparison")).to_be_visible()
         assert not errors,errors
-        print(json.dumps({"health":"PASS","comparison":"PASS","catalog":"PASS","examples":"PASS","immersive_ui":immersive,"spatial_studio":spatial,"release_revision":metadata.get("release_revision"),"browser_errors":errors}))
+        print(json.dumps({"health":"PASS","comparison":"PASS","catalog":"PASS","examples":"PASS","immersive_ui":immersive,"spatial_studio":spatial,"editorial_layout":editorial,"release_revision":metadata.get("release_revision"),"browser_errors":errors}))
         browser.close()
 if __name__=="__main__":
     main()

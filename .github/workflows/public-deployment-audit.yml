@@ -6,12 +6,16 @@ on:
         description: 'Optional deployed 40-character Git revision'
         required: false
         type: string
+      require_editorial:
+        description: 'Require open editorial page layout'
+        type: boolean
+        default: true
       require_spatial:
         description: 'Require interactive Card Studio'
         type: boolean
         default: true
   push:
-    branches: ['research/end-to-end-audit', 'research/engineering-50']
+    branches: ['research/end-to-end-audit', 'research/engineering-50', 'research/issuer-evidence-release']
 permissions:
   contents: read
 jobs:
@@ -28,4 +32,5 @@ jobs:
       - run: python tests/browser/live_release_probe.py
         env:
           CARDFIT_EXPECTED_REVISION: ${{ inputs.expected_revision }}
+          CARDFIT_REQUIRE_EDITORIAL: ${{ inputs.require_editorial && '1' || '0' }}
           CARDFIT_REQUIRE_SPATIAL: ${{ inputs.require_spatial && '1' || '0' }}
