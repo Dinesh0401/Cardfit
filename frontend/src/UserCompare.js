@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import CardGallery from './CardGallery';
+import {validateComparison, reasonLabels} from './comparisonContract';
 
 const money = v => Number.isSafeInteger(v)
   ? new Intl.NumberFormat('en-IN', {style:'currency',currency:'INR'}).format(v/100)
@@ -58,6 +59,7 @@ function ResultCard({card, existing, invited}) {
       {existing && <div><dt>Extra vs your card (less)</dt><dd>{money(lower.incremental_paise)}</dd></div>}
     </dl>
     <p className="cf-muted">{note}{card.within_fee_budget===false?" Above your fee budget.":""}</p>
+    {card.shortlist_exclusion_reasons?.length>0&&<ul className="cf-reason-list" aria-label="Why not shortlisted">{card.shortlist_exclusion_reasons.map(reason=><li key={reason}>{reasonLabels[reason]}</li>)}</ul>}
     <details><summary>Bank terms &amp; breakdown</summary>
       {card.scenarios.map(s=><div key={s.scenario} className="cf-detail-row">
         <strong>{s.scenario==='base'?'Normal month spending':'Lower month spending'}</strong>
@@ -104,8 +106,11 @@ export default function UserCompare({online,loading=false,onBrowse}) {
     {options.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>;
   const submit=async e=>{
     e.preventDefault();
+    if(busy||!online)return;
     if(!existing||existing==='unknown'){setError('Choose whether you have a card and enter its savings if you know them.');return;}
     setBusy(true);setError('');setResult(null);
+    const controller=new AbortController();
+    const timeout=window.setTimeout(()=>controller.abort(),20000);
     try{
       const body={...form};
       if(existing==='none'){body.current_card_base_inr='0';body.current_card_low_inr='0';}
@@ -117,12 +122,10 @@ export default function UserCompare({online,loading=false,onBrowse}) {
         body[k]=String(body[k]).trim()===''?null:Number(body[k]);
         if(body[k]!==null&&!Number.isSafeInteger(body[k]))throw new Error('Check your age and fee budget.');
       }
-      const r=await fetch('/api/v2/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
+      const r=await fetch('/api/v2/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:controller.signal});
       if(!r.ok)throw new Error(r.status===422?'Check your amounts. Total monthly spending must be ₹10 lakh or less.':'Could not connect. Try again.');
-      const data=await r.json();
-      if(data.schema!=='conditional-product-comparison-v1'||data.real_card_recommendations!==false||!Array.isArray(data.cards))throw new Error('Could not load results.');
-      setResult(data);
-    }catch(e){setError(e.message||'Try again.');}finally{setBusy(false);}
+      setResult(validateComparison(await r.json()));
+    }catch(e){setError(e.name==='AbortError'?'Comparison timed out. Please try again.':e.message||'Try again.');}finally{window.clearTimeout(timeout);setBusy(false);}
   };
   return <section className="cf-workspace" aria-labelledby="compare-title">
     <div className="cf-journey-strip" aria-label="Comparison steps"><span className={!result?'cf-journey-active':''}>01 <b>Spending</b></span><span>02 <b>About you</b></span><span className={result?'cf-journey-active':''}>03 <b>Results</b></span></div>
@@ -171,6 +174,7 @@ export default function UserCompare({online,loading=false,onBrowse}) {
         </details>
         <p className="cf-muted cf-mini-assumptions">Lower-spend estimate: {form.low_spend_percent}% of usual. Amazon rewards usable: {form.amazon_balance_use_percent}%.</p>
         <button className="cf-primary" type="submit">{busy?'Comparing…':'Compare cards'}</button>
+        <button type="button" className="cf-link-btn cf-reset-comparison" onClick={()=>{setForm({...initial});setExisting('');setResult(null);setError('');}}>Reset comparison</button>
       </fieldset>
     </form>
     {error&&<p role="alert" className="cf-note">{error}</p>}
@@ -189,7 +193,7 @@ export default function UserCompare({online,loading=false,onBrowse}) {
         <PairComparison cards={result.cards}/>
         <h3 className="cf-result-heading">All calculated cards</h3>
         <div className="cf-grid cf-product-grid">{[...result.cards].sort((a,b)=>b.worst_incremental_paise-a.worst_incremental_paise||a.card_id.localeCompare(b.card_id)).map(c=><ResultCard key={c.card_id} card={c} existing={existing==='yes'} invited={form.amazon_invite}/>)}</div>
-        <p className="cf-muted">Estimates only. Bank terms apply. Terms recorded {result.terms_reviewed_on}.</p>
+        <p className="cf-muted">Estimates only. Bank terms apply. Terms recorded {result.terms_reviewed_on}; review required after {result.review_by}.</p>
       </>}
       <details className="cf-inline-help"><summary>How savings are estimated</summary><ul>{result.assumptions.map(a=><li key={a}>{a}</li>)}</ul></details>
     </section>}

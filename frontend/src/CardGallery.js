@@ -1,4 +1,5 @@
 import React,{useState} from 'react';
+import {reasonLabels} from './comparisonContract';
 
 const themes={
   'amazon-pay-icici':'midnight',
@@ -54,6 +55,8 @@ export default function CardGallery({cards,shortlist}){
         <strong className="cf-gallery-value">{money(base.net_paise)}</strong>
         <dl><div><dt>If you spend less</dt><dd>{money(low.net_paise)}</dd></div><div><dt>First-year fee incl. tax</dt><dd>{money(base.fees_paise+base.tax_paise)}</dd></div><div><dt>Conservative extra vs current card</dt><dd>{money(card.worst_incremental_paise)}</dd></div></dl>
         <p>{eligibility}. {card.within_fee_budget===false?'Above your fee budget. ':''}Bank approval is separate.</p>
+        {card.shortlist_exclusion_reasons?.length>0&&<ul className="cf-reason-list" aria-label="Why not shortlisted">{card.shortlist_exclusion_reasons.map(reason=><li key={reason}>{reasonLabels[reason]}</li>)}</ul>}
+        {rank>=0&&<p className="cf-gallery-explanation">Ranked by extra value in the less favorable of the two spending scenarios, after the modeled eligibility and fee checks.</p>}
         {card.sources?.[0]&&<a href={card.sources[0]} target="_blank" rel="noopener noreferrer">Check official bank terms ↗</a>}
       </div>
     </div>

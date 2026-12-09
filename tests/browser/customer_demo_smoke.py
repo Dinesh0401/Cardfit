@@ -183,6 +183,7 @@ def main():
             expect(gallery.locator(".cf-gallery-rail button[aria-pressed=true]")).to_have_count(1)
             gallery.get_by_role("button",name="Previous card preview").click()
             expect(gallery.locator(".cf-gallery-data")).to_have_attribute("data-card-id","axis-cashback")
+            expect(gallery.get_by_label("Why not shortlisted")).to_contain_text("Age or residency needs confirmation")
             page.emulate_media(reduced_motion="reduce")
             assert gallery.locator(".cf-gallery-front").evaluate("(el)=>getComputedStyle(el).animationName") == "none"
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
@@ -219,6 +220,20 @@ def main():
             page.get_by_role("button", name="Compare cards").click()
             expect(page.get_by_text("Rewards may not cover interest.", exact=False)).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "mobile layout overflows"
+            page.get_by_role("button", name="Reset comparison").click()
+            expect(page.locator('[name="amazon_monthly_inr"]')).to_have_value("")
+            expect(page.get_by_role("heading", name="Estimated yearly savings")).to_have_count(0)
+            for k in ("amazon_monthly_inr","other_online_monthly_inr","offline_monthly_inr"):
+                page.locator('[name="'+k+'"]').fill("100")
+            page.locator('[name="repayment"]').select_option("full")
+            page.locator('[name="existing_card"]').select_option("none")
+            page.get_by_label("I've left out excluded purchases.").check()
+            page.route("**/api/v2/compare", lambda route: route.fulfill(json={"schema":"conditional-product-comparison-v1","real_card_recommendations":False,"cards":[{}]}))
+            page.get_by_role("button", name="Compare cards").click()
+            expect(page.get_by_role("alert")).to_have_text("Comparison data could not be verified. Please try again.")
+            expect(page.get_by_role("button", name="Compare cards")).to_be_enabled()
+            expect(page.get_by_role("heading", name="Estimated yearly savings")).to_have_count(0)
+            page.unroute("**/api/v2/compare")
             assert not unexpected, unexpected
             assert not errors, errors
             # API and static data both unavailable: no permanent loading state.
