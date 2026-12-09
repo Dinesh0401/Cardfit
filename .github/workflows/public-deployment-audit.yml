@@ -1,8 +1,17 @@
 name: Public deployment audit
 on:
   workflow_dispatch:
+    inputs:
+      expected_revision:
+        description: 'Optional deployed 40-character Git revision'
+        required: false
+        type: string
+      require_spatial:
+        description: 'Require interactive Card Studio'
+        type: boolean
+        default: true
   push:
-    branches: ['research/end-to-end-audit']
+    branches: ['research/end-to-end-audit', 'research/engineering-50']
 permissions:
   contents: read
 jobs:
@@ -17,3 +26,6 @@ jobs:
       - run: pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser/live_release_probe.py
+        env:
+          CARDFIT_EXPECTED_REVISION: ${{ inputs.expected_revision }}
+          CARDFIT_REQUIRE_SPATIAL: ${{ inputs.require_spatial && '1' || '0' }}

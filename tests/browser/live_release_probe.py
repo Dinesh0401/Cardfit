@@ -1,5 +1,6 @@
 """Bounded public production probe; synthetic inputs, no account or bank actions."""
 import json
+import os
 from playwright.sync_api import sync_playwright, expect
 
 ORIGIN="https://cardfit-ai.onrender.com"
@@ -12,7 +13,11 @@ def main():
         page.on("pageerror",lambda e:errors.append(str(e)))
         health=page.request.get(ORIGIN+"/api/v2/health",timeout=90000)
         assert health.ok, f"Health HTTP {health.status}"
-        assert health.json()["real_card_recommendations"] is False
+        metadata=health.json()
+        assert metadata["real_card_recommendations"] is False
+        expected=os.environ.get("CARDFIT_EXPECTED_REVISION")
+        if expected:
+            assert metadata.get("release_revision")==expected, "Deployment revision not verified"
         response=page.goto(ORIGIN,timeout=90000)
         assert response and response.ok
         expect(page.get_by_role("heading",name="Your monthly spending")).to_be_visible(timeout=30000)
@@ -33,6 +38,15 @@ def main():
         sbi=next(c for c in result["cards"] if c["card_id"]=="cashback-sbi")
         assert sbi["scenarios"][0]["net_paise"]==2402118
         expect(page.locator(".cf-product")).to_have_count(5)
+        studio=page.get_by_role("region",name="Interactive card explorer")
+        spatial=studio.count()==1
+        if spatial:
+            studio.get_by_role("button",name="Preview Amazon Pay ICICI",exact=True).click()
+            expect(studio.locator(".cf-gallery-data")).to_have_attribute("data-card-id","amazon-pay-icici")
+            studio.get_by_role("button",name="Preview CASHBACK SBI Card",exact=True).click()
+            expect(studio.locator(".cf-gallery-value")).to_have_text("₹24,021.18")
+        if os.getenv("CARDFIT_REQUIRE_SPATIAL")=="1":
+            assert spatial, "Spatial Card Studio not deployed"
         page.get_by_role("button",name="Browse cards",exact=True).click()
         expect(page.get_by_role("heading",name="Browse credit cards")).to_be_visible()
         page.get_by_label("Search cards").fill("not present xyz")
@@ -41,7 +55,7 @@ def main():
         page.get_by_role("button",name="Examples & sources").click()
         expect(page.get_by_role("heading",name="Cashback comparison")).to_be_visible()
         assert not errors,errors
-        print(json.dumps({"health":"PASS","comparison":"PASS","catalog":"PASS","examples":"PASS","immersive_ui":immersive,"browser_errors":errors}))
+        print(json.dumps({"health":"PASS","comparison":"PASS","catalog":"PASS","examples":"PASS","immersive_ui":immersive,"spatial_studio":spatial,"release_revision":metadata.get("release_revision"),"browser_errors":errors}))
         browser.close()
 if __name__=="__main__":
     main()

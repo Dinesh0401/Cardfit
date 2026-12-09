@@ -127,7 +127,23 @@ def compare(data: CompareInput, as_of=None):
         if data.resident_india == "no":
             gate = "NOT_MATCH"
         within_budget = data.max_first_year_fee_inr is None or fee+tax <= data.max_first_year_fee_inr*100
+        worst = min(r["incremental_paise"] for r in rows)
+        reasons = []
+        if data.resident_india == "no":
+            reasons.append("RESIDENCY_MISMATCH")
+        if card_id == "amazon-pay-icici" and data.amazon_invite != "yes":
+            reasons.append("INVITATION_UNCONFIRMED")
+        if card_id in ("axis-flipkart", "axis-cashback"):
+            if data.age is not None and data.age > 70:
+                reasons.append("AGE_OUTSIDE_LISTED_RANGE")
+            elif data.age is None or data.resident_india == "unknown":
+                reasons.append("AGE_OR_RESIDENCY_UNCONFIRMED")
+        if not within_budget:
+            reasons.append("FEE_BUDGET_EXCEEDED")
+        if worst <= 0:
+            reasons.append("NO_POSITIVE_CONSERVATIVE_VALUE")
         result["cards"].append({"card_id":card_id,"name":name,"eligibility":eligibility,
+            "shortlist_exclusion_reasons": reasons,
             "eligibility_status":gate,"within_fee_budget":within_budget,
             "scenarios":rows,"worst_incremental_paise":min(r["incremental_paise"] for r in rows),
             "best_incremental_paise":max(r["incremental_paise"] for r in rows),"sources":sources})
@@ -136,6 +152,11 @@ def compare(data: CompareInput, as_of=None):
                   c["within_fee_budget"] and c["eligibility_status"] in ("CHECK_BANK","PUBLISHED_CRITERIA_MATCH")]
     comparable.sort(key=lambda c:(-c["worst_incremental_paise"],c["card_id"]))
     result["shortlist"] = [c["card_id"] for c in comparable]
+    ranks = {card_id: i+1 for i, card_id in enumerate(result["shortlist"])}
+    for c in result["cards"]:
+        c["shortlist_rank"] = ranks.get(c["card_id"])
+        if (c["shortlist_rank"] is not None) != (not c["shortlist_exclusion_reasons"]):
+            raise AssertionError("shortlist explanation disagrees with ranking")
     if comparable:
         result["highest_modeled_value_card_id"] = comparable[0]["card_id"]
     return result
