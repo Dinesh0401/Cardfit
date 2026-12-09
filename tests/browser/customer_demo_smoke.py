@@ -71,6 +71,7 @@ def main():
             expect(page.get_by_role("button", name="Compare cards")).to_be_enabled()
             expect(page.locator(".cf-metal-card")).to_have_count(2)
             expect(page.locator(".cf-scene")).to_be_visible()
+            expect(page.locator(".cf-scene > .cf-scene-tag")).to_have_count(1)
             page.emulate_media(reduced_motion="reduce")
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
             assert page.locator(".cf-scene-caption").evaluate("(el)=>el.getBoundingClientRect().top > document.querySelector('.cf-scene-tag').getBoundingClientRect().bottom"), "scene caption overlaps tag"

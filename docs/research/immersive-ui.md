@@ -16,3 +16,5 @@ Retain existing exact financial and browser fixtures. Check mobile scene visibil
 
 ## Visual review
 The first CI screenshots (run 48323790259) showed the concept caption overlapping the floating tag on both viewports, and the mobile capture occurred during the entrance animation. Reserved more scene height, raised the tag, softened the headline and fee wording, and added caption separation assertions and settled screenshots. Re-review the new artifacts before release.
+
+The follow-up screenshots confirmed the caption spacing. The desktop tag still intersected a rotated card plane, so the tag was moved outside the 3D stage into a fixed foreground overlay. The decorative cards retain their pointer-responsive motion.

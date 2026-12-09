@@ -71,8 +71,8 @@ export default function ImmersiveHero({onBrowse}){
       <div className="cf-scene-stage">
         <div className="cf-card-position cf-position-back"><CardFace back/></div>
         <div className="cf-card-position cf-position-front"><CardFace/></div>
-        <div className="cf-scene-tag"><span>₹</span><div><b>Know the real value</b><small>Rewards − fees</small></div></div>
       </div>
+      <div className="cf-scene-tag"><span>₹</span><div><b>Know the real value</b><small>Rewards − fees</small></div></div>
       <div className="cf-scene-caption"><span/> CONCEPT CARD ART · NOT A BANK OFFER</div>
     </div>
   </header>;
