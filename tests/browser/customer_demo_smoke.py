@@ -247,6 +247,21 @@ def main():
             expect(offline.get_by_text("Examples unavailable.", exact=True)).to_be_visible()
             expect(offline.get_by_text("Bank page checks unavailable.", exact=True)).to_be_visible()
             offline.close()
+            # An untrusted discovery payload cannot mark an unmodeled card calculable.
+            tampered = browser.new_page()
+            tampered.route("**/api/v2/catalog", lambda route: route.fulfill(json={
+                "schema":"issuer-directory-v1","captured_at":"2026-12-09T00:00:00Z","issuers":[
+                    {"issuer":"Axis Bank","products":[
+                        {"name":"Unmodeled demo card","issuer":"Axis Bank","url":"https://www.axis.bank.in/cards/credit-card/unmodeled-demo-card","calculable":True},
+                        {"name":"Mismatched issuer","issuer":"ICICI Bank","url":"https://www.icici.bank.in/personal-banking/cards/credit-card/mismatch"}]}]}))
+            tampered.goto(origin + "/")
+            expect(tampered.get_by_role("button",name="Compare cards")).to_be_enabled()
+            tampered.get_by_role("button",name="Browse cards",exact=True).click()
+            expect(tampered.get_by_role("heading",name="Unmodeled demo card")).to_be_visible()
+            expect(tampered.get_by_role("heading",name="Mismatched issuer")).to_have_count(0)
+            tampered.get_by_label("Only cards with savings estimates").check()
+            expect(tampered.locator(".cf-listing")).to_have_count(5)
+            tampered.close()
             browser.close()
     finally:
         server.should_exit = True
