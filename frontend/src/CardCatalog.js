@@ -19,15 +19,15 @@ function isProduct(p){
     const u=new URL(p.url);
     const bank=issuerPages.find(([name])=>name===p.issuer);
     return bank&&u.protocol==='https:'&&u.hostname===new URL(bank[1]).hostname&&!u.username&&!u.password&&
-      (u.port===''||u.port==='443')&&typeof p.name==='string'&&p.name.length<=100&&
+      (u.port===''||u.port==='443')&&typeof p.name==='string'&&p.name.trim().length>0&&p.name.length<=100&&
       !/loan|referral|against-fixed-deposit/i.test(u.pathname);
   }catch{return false;}
 }
 export function combine(report){
   const map=new Map();
-  const live=(report?.issuers||[]).flatMap(i=>Array.isArray(i.products)?i.products:[]);
-  for(const p of snapshot.products)if(isProduct(p))map.set(keyOf(p.url),{...p,checked:'saved'});
-  for(const p of live)if(isProduct(p))map.set(keyOf(p.url),{...p,checked:'live'});
+  const live=(Array.isArray(report?.issuers)?report.issuers:[]).flatMap(i=>Array.isArray(i?.products)?i.products.filter(p=>p?.issuer===i.issuer):[]);
+  for(const p of snapshot.products)if(isProduct(p))map.set(keyOf(p.url),{name:p.name,issuer:p.issuer,url:p.url,checked:'saved',calculable:false});
+  for(const p of live)if(isProduct(p))map.set(keyOf(p.url),{name:p.name,issuer:p.issuer,url:p.url,checked:'live',calculable:false});
   for(const [name,issuer,url] of supported){
     const old=map.get(keyOf(url));
     map.set(keyOf(url),{name,issuer,url,checked:old?.checked||'modeled',calculable:true});
@@ -44,7 +44,7 @@ export default function CardCatalog({online}){
     if(!online)return;
     const controller=new AbortController();
     fetch('/api/v2/catalog',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error('Unavailable');return r.json();}).then(data=>{
-      if(data.schema!=='issuer-directory-v1'||!Array.isArray(data.issuers))throw Error('Invalid catalog');
+      if(data.schema!=='issuer-directory-v1'||!Array.isArray(data.issuers)||!Number.isFinite(Date.parse(data.captured_at)))throw Error('Invalid catalog');
       setReport(data);
     }).catch(e=>{if(e.name!=='AbortError')setError(true);});
     return ()=>controller.abort();
