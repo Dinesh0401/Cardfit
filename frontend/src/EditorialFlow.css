@@ -1,0 +1,61 @@
+/* Editorial page flow: eliminate outer panels, retain usable controls and actual card art. */
+.cf-editorial{--flow-gutter:clamp(20px,5.5vw,84px);--flow-width:1440px;max-width:none;padding:0 0 44px;background:#fafbfe}
+.cf-editorial .cf-topbar,.cf-editorial .cf-experience-steps,.cf-editorial .cf-workspace,.cf-editorial .cf-footer,.cf-editorial .cf-secondary{width:100%;max-width:var(--flow-width);margin-inline:auto;padding-inline:var(--flow-gutter)}
+.cf-editorial .cf-topbar{height:80px;border-bottom:1px solid #e4e9f3}
+.cf-editorial .cf-immersive{width:100%;max-width:none;margin:0;padding:clamp(44px,7vw,104px) max(var(--flow-gutter),calc((100% - 1280px)/2));min-height:min(680px,85svh);border:0;border-radius:0;box-shadow:none;background:radial-gradient(ellipse at 76% 32%,#dbe4ff 0,transparent 48%),radial-gradient(ellipse at 88% 92%,#dcefe7 0,transparent 44%),linear-gradient(160deg,#fafbfe,#f1f4ff);grid-template-columns:1fr 1.05fr}
+.cf-editorial .cf-immersive h1{font-size:clamp(44px,6.6vw,94px);max-width:720px;letter-spacing:-.07em}
+.cf-editorial .cf-immersive p{max-width:480px;font-size:clamp(15px,1.35vw,19px)}
+.cf-editorial .cf-scene-stage{max-width:480px}
+.cf-editorial .cf-experience-steps{margin-block:0;padding-block:clamp(48px,7vw,100px);grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,44px);border-bottom:1px solid #e0e6f0}
+.cf-editorial .cf-flow-intro{grid-column:1/-1;max-width:none;margin:0 0 12px;padding:0}
+.cf-editorial .cf-flow-intro h2{font-size:clamp(30px,4vw,54px);line-height:1.05;letter-spacing:-.055em;margin:10px 0 0;font-weight:650}
+.cf-editorial-label{display:block;color:#405ca7;letter-spacing:.15em;font-size:11px;font-weight:750}
+.cf-editorial .cf-experience-steps>div{display:block;padding:18px 0 0;border:0;border-top:1px solid #c9d5ef;border-radius:0;background:transparent}
+.cf-editorial .cf-experience-number{background:none;color:#2449c5;display:block;width:auto;height:auto;font-size:30px;letter-spacing:-.05em;font-weight:550;margin-bottom:14px}
+.cf-editorial .cf-experience-steps>div h2{font-size:clamp(17px,1.7vw,23px);line-height:1.25;font-weight:650}
+.cf-editorial .cf-experience-steps p{font-size:14px;max-width:260px}
+.cf-editorial .cf-workspace{background:none;border:0;border-radius:0;box-shadow:none;margin-block:0;padding-block:clamp(44px,6vw,88px)}
+.cf-editorial .cf-journey-strip{max-width:820px;margin-bottom:38px}
+.cf-editorial .cf-form-layout{grid-template-columns:minmax(0,1fr) minmax(220px,330px);gap:clamp(26px,5vw,72px)}
+.cf-editorial .cf-section-heading{align-items:baseline;gap:14px;margin-bottom:12px}
+.cf-editorial .cf-section-heading h2{font-size:clamp(28px,3.8vw,48px);letter-spacing:-.055em;line-height:1.06;font-weight:650}
+.cf-editorial .cf-step{display:inline-block;width:auto;height:auto;background:none;color:#2449c5;font-size:16px;font-weight:700}
+.cf-editorial .cf-form .cf-fields{margin-block:24px 18px;gap:20px}
+.cf-editorial .cf-field input,.cf-editorial .cf-field select{background:#fff;border-radius:8px;min-height:49px}
+.cf-editorial .cf-spend-summary{background:transparent;border:0;border-radius:0;box-shadow:none;border-left:1px solid #dce3f0;padding:20px 0 20px 26px}
+.cf-editorial .cf-summary-total{font-size:clamp(34px,4.5vw,58px);line-height:1.08!important}
+.cf-editorial .cf-profile-chapter{border-top:1px solid #dce3f0;margin-top:38px;padding-top:40px}
+.cf-editorial .cf-primary{max-width:320px;display:block;margin-top:24px}
+.cf-editorial .cf-reset-comparison{margin:8px 0}
+.cf-editorial .cf-result{border-top:1px solid #dce3f0;margin-top:clamp(42px,7vw,92px);padding-top:clamp(32px,5vw,60px)}
+.cf-editorial .cf-result-heading{font-size:clamp(24px,3vw,38px)!important;letter-spacing:-.04em;font-weight:650;margin-top:10px!important}
+.cf-editorial .cf-result .cf-editorial-label{margin-top:34px}
+.cf-editorial .cf-shortlist{gap:clamp(16px,3vw,35px);margin-block:18px 44px}
+.cf-editorial .cf-shortlist>div{background:none;border:0;border-top:1px solid #c9d5ef;border-radius:0;padding:20px 0}
+.cf-editorial .cf-shortlist strong{font-size:clamp(24px,3vw,38px)}
+.cf-editorial .cf-gallery{margin-block:40px;padding:clamp(24px,4vw,60px) 0;border:0;border-block:1px solid #dce3f0;border-radius:0;box-shadow:none;background:radial-gradient(ellipse at 25% 40%,#e4eaff 0,transparent 60%);overflow:visible}
+.cf-editorial .cf-gallery-header h3{font-size:clamp(26px,4vw,52px)}
+.cf-editorial .cf-gallery-layout{gap:clamp(24px,5vw,70px);margin-block:25px}
+.cf-editorial .cf-gallery-data{background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+.cf-editorial .cf-gallery-value{font-size:clamp(36px,5vw,64px)}
+.cf-editorial .cf-gallery-rail{gap:clamp(8px,2vw,26px);padding-block:10px}
+.cf-editorial .cf-gallery-rail button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 6px 12px}
+.cf-editorial .cf-gallery-rail button[aria-pressed=true]{background:none;border:0;border-bottom:2px solid #2449c5;padding:8px 6px 12px}
+.cf-editorial .cf-pair{background:none;border:0;border-radius:0;padding:30px 0;margin:32px 0;border-bottom:1px solid #dce3f0}
+.cf-editorial .cf-pair h3{font-size:clamp(24px,3vw,36px);letter-spacing:-.04em}
+.cf-editorial .cf-product-grid{gap:clamp(20px,3vw,40px);grid-template-columns:repeat(3,minmax(0,1fr))}
+.cf-editorial .cf-product,.cf-editorial .cf-listing{border:0;border-top:1px solid #dce3f0;border-radius:0;background:transparent;box-shadow:none;padding:22px 0}
+.cf-editorial .cf-product:hover,.cf-editorial .cf-listing:hover{border-color:#9fb0df;box-shadow:none}
+.cf-editorial .cf-product .cf-card-art{max-width:290px;aspect-ratio:1.59;height:auto;min-height:110px}
+.cf-editorial .cf-secondary{padding-block:clamp(28px,5vw,72px)}
+.cf-editorial .cf-secondary .cf-hero{padding:0 0 22px}
+.cf-editorial .cf-secondary .cf-hero h1{font-size:clamp(38px,6vw,72px);font-weight:650}
+.cf-editorial .cf-catalog-counts>div{background:none;border:0;border-top:1px solid #dce3f0;border-radius:0;padding:18px 0}
+.cf-editorial .cf-catalog-grid{gap:22px}
+.cf-editorial .cf-listing-art{max-width:240px}
+.cf-editorial .cf-card,.cf-editorial .cf-sources{background:none;border:0;border-top:1px solid #dce3f0;border-radius:0;box-shadow:none;padding:24px 0}
+.cf-editorial .cf-bank-link{background:none;border:0;border-bottom:1px solid #dce3f0;border-radius:0;padding:14px 0}
+.cf-editorial .cf-footer{margin-block:0;padding-block:24px}
+@media(max-width:1000px){.cf-editorial .cf-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-editorial .cf-form-layout{grid-template-columns:minmax(0,1fr) minmax(190px,260px);gap:26px}}
+@media(max-width:850px){.cf-editorial .cf-immersive{min-height:0;padding:44px var(--flow-gutter);grid-template-columns:1fr .9fr}.cf-editorial .cf-form-layout{grid-template-columns:1fr}.cf-editorial .cf-spend-summary{border-left:0;border-top:1px solid #dce3f0;padding:24px 0 0}.cf-editorial .cf-gallery-layout{gap:22px}}
+@media(max-width:600px){.cf-editorial{--flow-gutter:20px}.cf-editorial .cf-topbar{height:auto;min-height:64px}.cf-editorial .cf-immersive{display:flex;gap:14px;padding:38px var(--flow-gutter) 22px;min-height:0}.cf-editorial .cf-immersive h1{font-size:clamp(38px,11vw,56px);margin:14px 0}.cf-editorial .cf-experience-steps{grid-template-columns:1fr;gap:22px;padding-block:40px}.cf-editorial .cf-flow-intro{margin-bottom:0}.cf-editorial .cf-experience-steps>div{display:grid;grid-template-columns:42px 1fr;gap:10px;padding-top:15px}.cf-editorial .cf-experience-number{font-size:24px;margin:0}.cf-editorial .cf-workspace{padding-block:40px}.cf-editorial .cf-journey-strip{margin-bottom:25px}.cf-editorial .cf-form .cf-fields{gap:14px}.cf-editorial .cf-profile-chapter{margin-top:24px;padding-top:28px}.cf-editorial .cf-primary{max-width:none}.cf-editorial .cf-result{margin-top:40px;padding-top:32px}.cf-editorial .cf-gallery{margin-block:30px;padding-block:28px;overflow:hidden}.cf-editorial .cf-gallery-layout{grid-template-columns:1fr;gap:22px}.cf-editorial .cf-gallery-rail{gap:8px}.cf-editorial .cf-product-grid{grid-template-columns:1fr}.cf-editorial .cf-product .cf-card-art{max-width:265px}.cf-editorial .cf-pair{padding-block:24px}.cf-editorial .cf-secondary .cf-tabs{gap:6px}}

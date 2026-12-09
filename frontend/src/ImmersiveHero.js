@@ -83,6 +83,7 @@ export default function ImmersiveHero({onBrowse}){
 
 export function ExperienceSteps(){
   return <section className="cf-experience-steps" aria-label="How it works">
+    <header className="cf-flow-intro"><span className="cf-editorial-label">THE EXPERIENCE</span><h2>From everyday spending<br className="cf-desktop-break"/> to informed choices.</h2></header>
     {[
       ['01','Tell us how you spend','Add your usual monthly shopping.'],
       ['02','Compare the real costs','See rewards after fees and limits.'],

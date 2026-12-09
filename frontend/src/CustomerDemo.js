@@ -3,6 +3,7 @@ import './CustomerDemo.css';
 import './ProductExperience.css';
 import './ImmersiveExperience.css';
 import './SpatialExperience.css';
+import './EditorialFlow.css';
 import ImmersiveHero, {Reveal, ExperienceSteps} from './ImmersiveHero';
 import UserCompare from './UserCompare';
 import CardCatalog from './CardCatalog';
@@ -117,7 +118,7 @@ export default function CustomerDemo() {
     window.scrollTo({top:0, behavior:'auto'});
   }, [showCatalog, showExamples]);
   const view = report?.journeys.find(j => j.journey === selected)?.view;
-  return <main className="cf-shell">
+  return <main className="cf-shell cf-editorial">
     <nav className="cf-topbar" aria-label="Main navigation"><button type="button" className="cf-brand cf-brand-home" aria-label="CardFit AI home" onClick={()=>{setShowCatalog(false);setShowExamples(false);window.scrollTo({top:0,behavior:'auto'});}}><span className="cf-brand-icon" aria-hidden="true"><img src={process.env.PUBLIC_URL + "/cardfit-mark.svg"} width="42" height="42" alt=""/></span><span>CardFit<span className="cf-brand-ai"> AI</span></span></button><div className="cf-nav-actions"><button type="button" className="cf-link-btn" aria-pressed={showCatalog} onClick={()=>{setShowCatalog(v=>!v);setShowExamples(false);}}>{showCatalog?'Back to compare':'Browse cards'}</button><button type="button" className="cf-link-btn" aria-pressed={showExamples} onClick={()=>{setShowExamples(v=>!v);setShowCatalog(false);}}>{showExamples?'Back to compare':'Examples & sources'}</button></div></nav>
     <div hidden={showExamples||showCatalog}>
       <ImmersiveHero onBrowse={()=>setShowCatalog(true)}/>

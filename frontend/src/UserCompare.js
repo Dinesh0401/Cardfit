@@ -136,6 +136,7 @@ export default function UserCompare({online,loading=false,onBrowse}) {
     <form onSubmit={submit}>
       <fieldset disabled={!online||busy} className="cf-form">
         <legend className="cf-sr-only">Spending and card details</legend>
+        <div className="cf-spending-chapter">
         <div className="cf-fields cf-spending">
           {number('amazon_monthly_inr','Amazon shopping')}
           {number('other_online_monthly_inr','Other online shopping (exclude stores below)')}
@@ -149,7 +150,8 @@ export default function UserCompare({online,loading=false,onBrowse}) {
           <p>Only count regular eligible shopping in India. Leave out fuel, rent, bills, insurance, taxes, government payments, education, jewellery, gaming, tolls, railway bookings, wallets, gift cards, digital products, EMI and purchases you're unsure about. Check the banks' exclusions.</p>
         </details>
         <label className="cf-check"><input type="checkbox" checked={form.qualifying_spend_confirmed} onChange={e=>change('qualifying_spend_confirmed',e.target.checked)}/> I've left out excluded purchases.</label>
-        <hr className="cf-form-divider"/><div className="cf-section-heading"><span className="cf-step">2</span><h2>About you</h2></div><p className="cf-muted">A few details to make the comparison more relevant.</p>
+        </div>
+        <section className="cf-profile-chapter" aria-labelledby="cf-profile-title"><div className="cf-section-heading"><span className="cf-step">2</span><h2 id="cf-profile-title">About you</h2></div><p className="cf-muted">A few details to make the comparison more relevant.</p>
         <div className="cf-fields">
           {choice('repayment','Can you pay your bill in full each month?',[['unknown','Not sure'],['full','Yes'],['not_full','No']])}
           {choice('prime','Amazon Prime member?',[['unknown','Not sure'],['yes','Yes'],['no','No']])}
@@ -175,6 +177,7 @@ export default function UserCompare({online,loading=false,onBrowse}) {
         <p className="cf-muted cf-mini-assumptions">Lower-spend estimate: {form.low_spend_percent}% of usual. Amazon rewards usable: {form.amazon_balance_use_percent}%.</p>
         <button className="cf-primary" type="submit">{busy?'Comparing…':'Compare cards'}</button>
         <button type="button" className="cf-link-btn cf-reset-comparison" onClick={()=>{setForm({...initial});setExisting('');setResult(null);setError('');}}>Reset comparison</button>
+        </section>
       </fieldset>
     </form>
     {error&&<p role="alert" className="cf-note">{error}</p>}
@@ -184,6 +187,7 @@ export default function UserCompare({online,loading=false,onBrowse}) {
       {result.status!=='CONDITIONAL_COMPARISON'?<p className="cf-note">{messages[result.status]||'Comparison unavailable.'}</p>:<>
         <p className="cf-muted">After first-year fees and estimated tax. Compare both normal and lower spending.</p>
         <p className="cf-muted">{result.cards.length} cards calculated for your spending. <button className="cf-link-btn" type="button" onClick={onBrowse}>Browse all card listings →</button></p>
+        <div className="cf-editorial-label">THE DECISION</div>
         <h3 className="cf-result-heading">Your shortlist</h3>
         {result.shortlist?.length?<div className="cf-shortlist">{result.shortlist.slice(0,3).map((id,i)=>{
           const c=result.cards.find(x=>x.card_id===id);
@@ -191,6 +195,7 @@ export default function UserCompare({online,loading=false,onBrowse}) {
         })}</div>:<p className="cf-note">No clear positive match for the supplied details. Check your fee budget and eligibility.</p>}
         <CardGallery cards={result.cards} shortlist={result.shortlist||[]}/>
         <PairComparison cards={result.cards}/>
+        <div className="cf-editorial-label">THE DETAILS</div>
         <h3 className="cf-result-heading">All calculated cards</h3>
         <div className="cf-grid cf-product-grid">{[...result.cards].sort((a,b)=>b.worst_incremental_paise-a.worst_incremental_paise||a.card_id.localeCompare(b.card_id)).map(c=><ResultCard key={c.card_id} card={c} existing={existing==='yes'} invited={form.amazon_invite}/>)}</div>
         <p className="cf-muted">Estimates only. Bank terms apply. Terms recorded {result.terms_reviewed_on}; review required after {result.review_by}.</p>
