@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import CardGallery from './CardGallery';
 
 const money = v => Number.isSafeInteger(v)
   ? new Intl.NumberFormat('en-IN', {style:'currency',currency:'INR'}).format(v/100)
@@ -184,6 +185,7 @@ export default function UserCompare({online,loading=false,onBrowse}) {
           const c=result.cards.find(x=>x.card_id===id);
           return <div key={id}><span>{i+1}. {c.name}</span><strong>{money(c.worst_incremental_paise)}</strong><small>Estimated extra savings even if you spend less · Check bank eligibility</small></div>;
         })}</div>:<p className="cf-note">No clear positive match for the supplied details. Check your fee budget and eligibility.</p>}
+        <CardGallery cards={result.cards} shortlist={result.shortlist||[]}/>
         <PairComparison cards={result.cards}/>
         <h3 className="cf-result-heading">All calculated cards</h3>
         <div className="cf-grid cf-product-grid">{[...result.cards].sort((a,b)=>b.worst_incremental_paise-a.worst_incremental_paise||a.card_id.localeCompare(b.card_id)).map(c=><ResultCard key={c.card_id} card={c} existing={existing==='yes'} invited={form.amazon_invite}/>)}</div>

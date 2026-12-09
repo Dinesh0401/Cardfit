@@ -27,7 +27,7 @@ function CardFace({back=false}){
     <div className="cf-metal-top"><span>CARDFIT<span className="cf-metal-ai"> / AI</span></span><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M6 9a5 5 0 0 1 0 6m4-9a9 9 0 0 1 0 12m4-15a13 13 0 0 1 0 18" strokeLinecap="round"/></svg></div>
     <Chip/>
     <div className="cf-metal-number">•••• &nbsp; •••• &nbsp; ••••</div>
-    <div className="cf-metal-bottom"><span>DESIGNED FOR YOU</span><span className="cf-metal-mark">CF.</span></div>
+    <div className="cf-metal-bottom"><span>CONCEPT EDITION</span><span className="cf-metal-mark">CF.</span></div>
   </div>;
 }
 
@@ -48,17 +48,20 @@ export default function ImmersiveHero({onBrowse}){
     el.style.setProperty('--rx',(-y*18).toFixed(2)+'deg');
     el.style.setProperty('--ry',(x*22).toFixed(2)+'deg');
   };
-  const start=()=>{
+  const start=(field)=>{
     const target=document.getElementById('compare-title');
     if(!target)return;
-    target.focus({preventScroll:true});
-    target.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    const input=typeof field==='string'?document.querySelector('[name="'+field+'"]'):null;
+    const focus=input&&!input.disabled?input:target;
+    focus.focus({preventScroll:true});
+    focus.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   };
   return <header className="cf-hero cf-product-hero cf-immersive">
     <div className="cf-hero-copy">
       <span className="cf-kicker cf-hero-eyebrow"><span/> THE SMARTER WAY TO COMPARE</span>
-      <h1>Your spending.<br/> <em>Find your fit.</em></h1>
-      <p>Find credit cards that match your everyday shopping. See estimated rewards, recorded fees and how much you could save.</p>
+      <h1>Find a card that<br className="cf-desktop-break"/> <em>fits your life.</em></h1>
+      <p>Explore the value behind every card. Compare your everyday spending, rewards and recorded fees in one place.</p>
+      <div className="cf-quick-start" aria-label="Quick start by spending category"><span>Start with your spending</span><div><button type="button" onClick={()=>start("amazon_monthly_inr")}>Amazon shopping</button><button type="button" onClick={()=>start("other_online_monthly_inr")}>Online shopping</button><button type="button" onClick={()=>start("offline_monthly_inr")}>In-store shopping</button></div></div>
       <div className="cf-hero-actions">
         <button type="button" className="cf-start" onClick={start}>Start comparison <span aria-hidden="true">↗</span></button>
         <button type="button" className="cf-catalog-cta" onClick={onBrowse}>Browse all credit cards <span aria-hidden="true">→</span></button>
@@ -72,7 +75,7 @@ export default function ImmersiveHero({onBrowse}){
         <div className="cf-card-position cf-position-back"><CardFace back/></div>
         <div className="cf-card-position cf-position-front"><CardFace/></div>
       </div>
-      <div className="cf-scene-tag"><span>₹</span><div><b>Know the real value</b><small>Rewards − fees</small></div></div>
+      <div className="cf-scene-tag"><span>✦</span><div><b>Find your fit</b><small>Rewards − fees</small></div></div>
       <div className="cf-scene-caption"><span/> CONCEPT CARD ART · NOT A BANK OFFER</div>
     </div>
   </header>;
