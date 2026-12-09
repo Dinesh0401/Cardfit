@@ -71,6 +71,15 @@ def main():
             expect(page.get_by_role("button", name="Compare cards")).to_be_enabled()
             expect(page.locator(".cf-metal-card")).to_have_count(2)
             expect(page.locator(".cf-scene")).to_be_visible()
+            # Open layout must not regress to enclosed white panels.
+            for selector in (".cf-immersive",".cf-workspace",".cf-spend-summary",".cf-experience-steps>div"):
+                el=page.locator(selector).first
+                style=el.evaluate("(e)=>{const s=getComputedStyle(e);return [s.borderRadius,s.boxShadow,s.borderLeftWidth,s.borderRightWidth]}")
+                assert style==["0px","none","0px","0px"],(selector,style)
+            for width in (320,390,768,1280,1600):
+                page.set_viewport_size({"width":width,"height":900})
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),f"home overflow at {width}px"
+            page.set_viewport_size({"width":390,"height":844})
             expect(page.locator(".cf-scene > .cf-scene-tag")).to_have_count(1)
             page.emulate_media(reduced_motion="reduce")
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
@@ -81,6 +90,7 @@ def main():
             expect(page.locator('[name="other_online_monthly_inr"]')).to_be_focused()
             page.get_by_role("button", name="Start comparison").click()
             expect(page.locator("#compare-title")).to_be_focused()
+            screenshot(page, "06-mobile-open-form")
             page.set_viewport_size({"width": 1280, "height": 900})
             page.evaluate("window.scrollTo(0,0)")
             scene = page.locator(".cf-scene")
@@ -171,6 +181,14 @@ def main():
             expect(page.locator(".cf-product")).to_have_count(5)
             gallery = page.get_by_role("region", name="Interactive card explorer")
             expect(gallery.get_by_role("button", name=re.compile("^Preview "))).to_have_count(5)
+            for selector in (".cf-gallery",".cf-gallery-data",".cf-pair",".cf-product"):
+                el=page.locator(selector).first
+                style=el.evaluate("(e)=>{const s=getComputedStyle(e);return [s.borderRadius,s.boxShadow,s.borderLeftWidth,s.borderRightWidth]}")
+                assert style==["0px","none","0px","0px"],(selector,style)
+            for width in (320,390,768,1280,1600):
+                page.set_viewport_size({"width":width,"height":900})
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),f"result overflow at {width}px"
+            page.set_viewport_size({"width":390,"height":844})
             for card_id, name in [("cashback-sbi","CASHBACK SBI Card"),("amazon-pay-icici","Amazon Pay ICICI"),("axis-ace","Axis Bank ACE"),("axis-flipkart","Flipkart Axis Bank"),("axis-cashback","Axis Bank Cashback")]:
                 button = gallery.get_by_role("button", name="Preview "+name, exact=True)
                 button.click()

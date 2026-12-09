@@ -1,0 +1,3 @@
+# Editorial flow redesign
+
+User identified repetitive white boxes around the centered website data. Replaced section enclosures with full-bleed hero, open typographic steps, open spending and profile chapters, divider-only results, floating Card Studio, unboxed comparison and card details. Inputs, actual credit card artwork and interactive controls retain useful visual boundaries. The underlying finance engine, API contract and ML deployment status are unchanged. Regression tests assert no rounded enclosing panels and check overflow at 320, 390, 768, 1280 and 1600 pixels. Browser screenshots are release evidence; live deployment requires separate verification.
