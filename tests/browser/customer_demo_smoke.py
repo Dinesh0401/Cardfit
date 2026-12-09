@@ -16,6 +16,7 @@ def screenshot(page, name):
     if SCREENSHOTS:
         directory = Path(SCREENSHOTS)
         directory.mkdir(parents=True, exist_ok=True)
+        page.evaluate("async () => { await Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))); }")
         page.screenshot(path=str(directory / (name + ".png")), animations="disabled")
 sys.path.insert(0, str(ROOT / "ml-service" / "src"))
 from cardfit.api_v2 import create_app
@@ -70,7 +71,11 @@ def main():
             expect(page.get_by_role("button", name="Compare cards")).to_be_enabled()
             expect(page.locator(".cf-metal-card")).to_have_count(2)
             expect(page.locator(".cf-scene")).to_be_visible()
+            page.emulate_media(reduced_motion="reduce")
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            assert page.locator(".cf-scene-caption").evaluate("(el)=>el.getBoundingClientRect().top > document.querySelector('.cf-scene-tag').getBoundingClientRect().bottom"), "scene caption overlaps tag"
             screenshot(page, "01-mobile-home")
+            page.emulate_media(reduced_motion="no-preference")
             page.get_by_role("button", name="Start comparison").click()
             expect(page.locator("#compare-title")).to_be_focused()
             page.set_viewport_size({"width": 1280, "height": 900})
@@ -87,6 +92,8 @@ def main():
             assert page.locator(".cf-metal-card").first.evaluate("(el)=>getComputedStyle(el).animationName") == "none"
             assert page.locator(".cf-scene-stage").evaluate("(el)=>getComputedStyle(el).transform") == "none"
             page.evaluate("window.scrollTo(0,0)")
+            assert page.locator(".cf-scene-caption").evaluate("(el)=>el.getBoundingClientRect().top > document.querySelector('.cf-scene-tag').getBoundingClientRect().bottom"), "scene caption overlaps tag"
+            page.evaluate("document.activeElement.blur()")
             screenshot(page, "02-desktop-home")
             page.emulate_media(reduced_motion="no-preference")
             page.set_viewport_size({"width": 390, "height": 844})

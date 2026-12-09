@@ -13,3 +13,6 @@ A simulated multidisciplinary design review selected an editorial fintech experi
 
 ## Acceptance gates
 Retain existing exact financial and browser fixtures. Check mobile scene visibility, keyboard focus, desktop pointer tilt/reset, reduced motion, layout overflow and zero external requests. Automated browser tests do not establish visual quality or accessibility conformance. Manual visual review and Render deployment remain release gates.
+
+## Visual review
+The first CI screenshots (run 48323790259) showed the concept caption overlapping the floating tag on both viewports, and the mobile capture occurred during the entrance animation. Reserved more scene height, raised the tag, softened the headline and fee wording, and added caption separation assertions and settled screenshots. Re-review the new artifacts before release.

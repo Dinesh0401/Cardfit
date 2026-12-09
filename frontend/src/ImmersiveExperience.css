@@ -62,3 +62,10 @@ body{background:radial-gradient(ellipse at 50% 0,#e2ebe7 0,transparent 45%),#f4f
 @media(max-width:850px){.cf-shell .cf-immersive{min-height:380px;grid-template-columns:1fr .85fr;padding:30px}.cf-scene{height:300px}.cf-scene-stage{height:250px}.cf-scene-tag{padding:9px 11px}.cf-experience-steps>div{padding:13px;gap:8px}.cf-experience-number{width:28px;height:28px}}
 @media(max-width:600px){.cf-shell .cf-immersive{display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:26px 20px 16px;border-radius:20px;gap:6px}.cf-shell .cf-immersive h1{font-size:clamp(35px,10vw,49px);margin:14px 0}.cf-immersive p{font-size:14px}.cf-hero-actions{margin-top:16px;gap:8px}.cf-start,.cf-immersive .cf-catalog-cta{font-size:12px;padding:10px 12px;min-height:44px;gap:8px}.cf-immersive .cf-trust-line{margin-top:16px}.cf-scene{height:220px;max-width:340px;align-self:center}.cf-scene-stage{height:185px;max-width:300px}.cf-metal-card{padding:12px;border-radius:12px}.cf-scene-tag{bottom:2px;font-size:10px;padding:7px 9px}.cf-scene-tag>span{width:24px;height:24px;font-size:14px}.cf-scene-tag small{font-size:9px}.cf-scene-caption{font-size:8px}.cf-experience-steps{grid-template-columns:1fr;gap:8px;margin:12px 0 16px}.cf-experience-steps>div{padding:12px}.cf-experience-steps p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.cf-shell *,.cf-shell *:before,.cf-shell *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.cf-scene-stage{transform:none!important}.cf-product:hover .cf-card-art,.cf-listing:hover .cf-listing-art,.cf-start:hover{transform:none!important}}
+
+/* Reserve a dedicated caption area below the projected card scene. */
+.cf-scene{height:400px}
+.cf-scene-tag{bottom:14px}
+.cf-scene-caption{z-index:2;line-height:1.4}
+@media(max-width:850px){.cf-scene{height:340px}}
+@media(max-width:600px){.cf-scene{height:270px}.cf-scene-tag{bottom:12px}}

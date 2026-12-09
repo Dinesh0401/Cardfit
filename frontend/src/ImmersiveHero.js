@@ -57,8 +57,8 @@ export default function ImmersiveHero({onBrowse}){
   return <header className="cf-hero cf-product-hero cf-immersive">
     <div className="cf-hero-copy">
       <span className="cf-kicker cf-hero-eyebrow"><span/> THE SMARTER WAY TO COMPARE</span>
-      <h1>Your spending.<br/> <em>Your perfect fit.</em></h1>
-      <p>Find credit cards that match your everyday shopping. See estimated rewards, real fees and how much you could save.</p>
+      <h1>Your spending.<br/> <em>Find your fit.</em></h1>
+      <p>Find credit cards that match your everyday shopping. See estimated rewards, recorded fees and how much you could save.</p>
       <div className="cf-hero-actions">
         <button type="button" className="cf-start" onClick={start}>Start comparison <span aria-hidden="true">↗</span></button>
         <button type="button" className="cf-catalog-cta" onClick={onBrowse}>Browse all credit cards <span aria-hidden="true">→</span></button>
