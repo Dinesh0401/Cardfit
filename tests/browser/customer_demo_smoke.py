@@ -1,4 +1,6 @@
 """Browser acceptance of the built fictional-only demo; not a human study."""
+import os
+import re
 import socket
 import sys
 import uvicorn
@@ -8,6 +10,14 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "frontend" / "build"
+SCREENSHOTS = os.environ.get("CARDFIT_SCREENSHOTS")
+
+def screenshot(page, name):
+    if SCREENSHOTS:
+        directory = Path(SCREENSHOTS)
+        directory.mkdir(parents=True, exist_ok=True)
+        page.evaluate("async () => { await Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))); }")
+        page.screenshot(path=str(directory / (name + ".png")), animations="disabled")
 sys.path.insert(0, str(ROOT / "ml-service" / "src"))
 from cardfit.api_v2 import create_app
 from cardfit.live_sources import SourceCache, capture
@@ -59,6 +69,35 @@ def main():
             expect(page.get_by_text("Decision data: Runtime Python API")).to_have_count(0)
             expect(page.get_by_role("heading", name="Public issuer source monitor")).to_have_count(0)
             expect(page.get_by_role("button", name="Compare cards")).to_be_enabled()
+            expect(page.locator(".cf-metal-card")).to_have_count(2)
+            expect(page.locator(".cf-scene")).to_be_visible()
+            expect(page.locator(".cf-scene > .cf-scene-tag")).to_have_count(1)
+            page.emulate_media(reduced_motion="reduce")
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            assert page.locator(".cf-scene-caption").evaluate("(el)=>el.getBoundingClientRect().top > document.querySelector('.cf-scene-tag').getBoundingClientRect().bottom"), "scene caption overlaps tag"
+            screenshot(page, "01-mobile-home")
+            page.emulate_media(reduced_motion="no-preference")
+            page.get_by_role("button", name="Start comparison").click()
+            expect(page.locator("#compare-title")).to_be_focused()
+            page.set_viewport_size({"width": 1280, "height": 900})
+            page.evaluate("window.scrollTo(0,0)")
+            scene = page.locator(".cf-scene")
+            scene.scroll_into_view_if_needed()
+            bounds = scene.bounding_box()
+            assert bounds
+            page.mouse.move(bounds["x"]+bounds["width"]*.8, bounds["y"]+bounds["height"]*.3)
+            expect(scene).to_have_attribute("style", re.compile(r"--ry: [1-9]"))
+            page.mouse.move(0, 0)
+            expect(scene).to_have_attribute("style", re.compile(r"--ry: 0deg"))
+            page.emulate_media(reduced_motion="reduce")
+            assert page.locator(".cf-metal-card").first.evaluate("(el)=>getComputedStyle(el).animationName") == "none"
+            assert page.locator(".cf-scene-stage").evaluate("(el)=>getComputedStyle(el).transform") == "none"
+            page.evaluate("window.scrollTo(0,0)")
+            assert page.locator(".cf-scene-caption").evaluate("(el)=>el.getBoundingClientRect().top > document.querySelector('.cf-scene-tag').getBoundingClientRect().bottom"), "scene caption overlaps tag"
+            page.evaluate("document.activeElement.blur()")
+            screenshot(page, "02-desktop-home")
+            page.emulate_media(reduced_motion="no-preference")
+            page.set_viewport_size({"width": 390, "height": 844})
             page.get_by_role("button", name="Browse cards").click()
             expect(page.get_by_role("heading", name="Browse credit cards")).to_be_visible()
             expect(page.locator(".cf-listing")).to_have_count(51)
@@ -115,6 +154,11 @@ def main():
             expect(page.get_by_role("heading", name="Compare any two cards")).to_be_visible()
             expect(page.get_by_role("heading", name="All calculated cards")).to_be_visible()
             expect(page.locator(".cf-product")).to_have_count(5)
+            page.set_viewport_size({"width": 1280, "height": 900})
+            page.locator(".cf-result").scroll_into_view_if_needed()
+            page.evaluate("document.querySelector('.cf-result').scrollIntoView({block:'start'})")
+            screenshot(page, "03-desktop-results")
+            page.set_viewport_size({"width": 390, "height": 844})
             page.get_by_label("Card 1", exact=True).select_option("axis-ace")
             expect(page.get_by_label("Card 1", exact=True)).to_have_value("axis-ace")
             page.locator('[name="existing_card"]').select_option("unknown")

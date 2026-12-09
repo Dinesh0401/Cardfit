@@ -124,9 +124,9 @@ export default function UserCompare({online,loading=false,onBrowse}) {
     }catch(e){setError(e.message||'Try again.');}finally{setBusy(false);}
   };
   return <section className="cf-workspace" aria-labelledby="compare-title">
-    <div className="cf-journey-strip" aria-label="Comparison steps"><span className="cf-journey-active">01 <b>Spending</b></span><span>02 <b>About you</b></span><span>03 <b>Results</b></span></div>
+    <div className="cf-journey-strip" aria-label="Comparison steps"><span className={!result?'cf-journey-active':''}>01 <b>Spending</b></span><span>02 <b>About you</b></span><span className={result?'cf-journey-active':''}>03 <b>Results</b></span></div>
     <div className="cf-form-layout"><div className="cf-form-main">
-    <div className="cf-section-heading"><span className="cf-step">1</span><h2 id="compare-title">Your monthly spending</h2></div>
+    <div className="cf-section-heading"><span className="cf-step">1</span><h2 id="compare-title" tabIndex={-1}>Your monthly spending</h2></div>
     <p className="cf-muted">Enter your usual shopping amounts in ₹. Use 0 for anything you don't spend on.</p>
     {!online&&<p role="status" className="cf-note">{loading?'Connecting…':'Comparison unavailable offline. You can still explore examples.'}</p>}
     <form onSubmit={submit}>

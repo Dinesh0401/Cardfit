@@ -39,6 +39,16 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_v2*.py' -v
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser/customer_demo_smoke.py
+        env:
+          CARDFIT_SCREENSHOTS: ui-review
+      - name: Upload visual review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cardfit-ui-review
+          path: ui-review/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Require committed lockfile
         run: git diff --exit-code -- frontend/package-lock.json
   sql:
