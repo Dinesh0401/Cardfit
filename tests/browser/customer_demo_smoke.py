@@ -1,4 +1,5 @@
 """Browser acceptance of the built fictional-only demo; not a human study."""
+import os
 import re
 import socket
 import sys
@@ -9,6 +10,13 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "frontend" / "build"
+SCREENSHOTS = os.environ.get("CARDFIT_SCREENSHOTS")
+
+def screenshot(page, name):
+    if SCREENSHOTS:
+        directory = Path(SCREENSHOTS)
+        directory.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(directory / (name + ".png")), animations="disabled")
 sys.path.insert(0, str(ROOT / "ml-service" / "src"))
 from cardfit.api_v2 import create_app
 from cardfit.live_sources import SourceCache, capture
@@ -62,6 +70,7 @@ def main():
             expect(page.get_by_role("button", name="Compare cards")).to_be_enabled()
             expect(page.locator(".cf-metal-card")).to_have_count(2)
             expect(page.locator(".cf-scene")).to_be_visible()
+            screenshot(page, "01-mobile-home")
             page.get_by_role("button", name="Start comparison").click()
             expect(page.locator("#compare-title")).to_be_focused()
             page.set_viewport_size({"width": 1280, "height": 900})
@@ -77,6 +86,8 @@ def main():
             page.emulate_media(reduced_motion="reduce")
             assert page.locator(".cf-metal-card").first.evaluate("(el)=>getComputedStyle(el).animationName") == "none"
             assert page.locator(".cf-scene-stage").evaluate("(el)=>getComputedStyle(el).transform") == "none"
+            page.evaluate("window.scrollTo(0,0)")
+            screenshot(page, "02-desktop-home")
             page.emulate_media(reduced_motion="no-preference")
             page.set_viewport_size({"width": 390, "height": 844})
             page.get_by_role("button", name="Browse cards").click()
@@ -135,6 +146,11 @@ def main():
             expect(page.get_by_role("heading", name="Compare any two cards")).to_be_visible()
             expect(page.get_by_role("heading", name="All calculated cards")).to_be_visible()
             expect(page.locator(".cf-product")).to_have_count(5)
+            page.set_viewport_size({"width": 1280, "height": 900})
+            page.locator(".cf-result").scroll_into_view_if_needed()
+            page.evaluate("document.querySelector('.cf-result').scrollIntoView({block:'start'})")
+            screenshot(page, "03-desktop-results")
+            page.set_viewport_size({"width": 390, "height": 844})
             page.get_by_label("Card 1", exact=True).select_option("axis-ace")
             expect(page.get_by_label("Card 1", exact=True)).to_have_value("axis-ace")
             page.locator('[name="existing_card"]').select_option("unknown")
