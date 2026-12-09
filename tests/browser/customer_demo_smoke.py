@@ -172,10 +172,7 @@ def main():
             gallery = page.get_by_role("region", name="Interactive card explorer")
             expect(gallery.get_by_role("button", name=re.compile("^Preview "))).to_have_count(5)
             for card_id, name in [("cashback-sbi","CASHBACK SBI Card"),("amazon-pay-icici","Amazon Pay ICICI"),("axis-ace","Axis Bank ACE"),("axis-flipkart","Flipkart Axis Bank"),("axis-cashback","Axis Bank Cashback")]:
-                # Use the actual result-card heading to avoid assumptions about issuer display names.
                 button = gallery.get_by_role("button", name="Preview "+name, exact=True)
-                if button.count()==0:
-                    button = gallery.locator(".cf-gallery-rail button").filter(has_text=re.compile(name.replace(" Bank",""),re.I))
                 button.click()
                 expect(button).to_have_attribute("aria-pressed","true")
                 expect(gallery.locator(".cf-gallery-data")).to_have_attribute("data-card-id",card_id)
@@ -189,6 +186,9 @@ def main():
             page.emulate_media(reduced_motion="reduce")
             assert gallery.locator(".cf-gallery-front").evaluate("(el)=>getComputedStyle(el).animationName") == "none"
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            gallery.scroll_into_view_if_needed()
+            page.evaluate("document.querySelector('.cf-gallery').scrollIntoView({block:'start'})")
+            screenshot(page, "05-mobile-card-studio")
             page.emulate_media(reduced_motion="no-preference")
             page.set_viewport_size({"width": 1280, "height": 900})
             page.locator(".cf-result").scroll_into_view_if_needed()
