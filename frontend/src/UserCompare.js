@@ -11,6 +11,22 @@ const initial = {
   amazon_balance_use_percent:'100', repayment:'unknown',
   current_card_base_inr:'', current_card_low_inr:'', qualifying_spend_confirmed:false
 };
+const spendKeys = ['amazon_monthly_inr','other_online_monthly_inr','offline_monthly_inr','flipkart_monthly_inr','myntra_monthly_inr','food_delivery_monthly_inr'];
+const spendLabels = ['Amazon','Other online','In stores','Flipkart','Myntra','Food delivery'];
+const formatRupees = v => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(v);
+function SpendingSummary({form}) {
+  const values=spendKeys.map(k=>{const n=Number(form[k]);return Number.isSafeInteger(n)&&n>=0&&n<=1000000?n:0;});
+  const total=values.reduce((a,b)=>a+b,0);
+  return <aside className="cf-spend-summary" aria-label="Spending summary">
+    <span className="cf-summary-label">YOUR SPENDING SNAPSHOT</span>
+    <p className="cf-summary-total">{formatRupees(total)}</p>
+    <p className="cf-muted">Monthly shopping entered</p>
+    <div className="cf-spend-bar" aria-hidden="true">{values.map((v,i)=>v>0&&<span key={spendKeys[i]} className={'cf-segment cf-segment-'+i} style={{width:(v/total*100)+'%'}}/>)}</div>
+    <dl>{values.map((v,i)=><div key={spendKeys[i]}><dt><span className={'cf-dot cf-segment-'+i}/>{spendLabels[i]}</dt><dd>{formatRupees(v)}</dd></div>)}</dl>
+    {total>1000000&&<p className="cf-note">Total exceeds ₹10 lakh. Reduce the entered amounts.</p>}
+    <div className="cf-summary-foot">This is your spending total, not a savings estimate. Your results will account for fees and reward limits.</div>
+  </aside>;
+}
 const messages = {
   REPAYMENT_UNCERTAIN:'Rewards may not cover interest. Compare cards only if you can pay your bill in full.',
   QUALIFYING_SPEND_UNKNOWN:'Please check which purchases to leave out.',
@@ -108,6 +124,8 @@ export default function UserCompare({online,loading=false,onBrowse}) {
     }catch(e){setError(e.message||'Try again.');}finally{setBusy(false);}
   };
   return <section className="cf-workspace" aria-labelledby="compare-title">
+    <div className="cf-journey-strip" aria-label="Comparison steps"><span className="cf-journey-active">01 <b>Spending</b></span><span>02 <b>About you</b></span><span>03 <b>Results</b></span></div>
+    <div className="cf-form-layout"><div className="cf-form-main">
     <div className="cf-section-heading"><span className="cf-step">1</span><h2 id="compare-title">Your monthly spending</h2></div>
     <p className="cf-muted">Enter your usual shopping amounts in ₹. Use 0 for anything you don't spend on.</p>
     {!online&&<p role="status" className="cf-note">{loading?'Connecting…':'Comparison unavailable offline. You can still explore examples.'}</p>}
@@ -127,7 +145,7 @@ export default function UserCompare({online,loading=false,onBrowse}) {
           <p>Only count regular eligible shopping in India. Leave out fuel, rent, bills, insurance, taxes, government payments, education, jewellery, gaming, tolls, railway bookings, wallets, gift cards, digital products, EMI and purchases you're unsure about. Check the banks' exclusions.</p>
         </details>
         <label className="cf-check"><input type="checkbox" checked={form.qualifying_spend_confirmed} onChange={e=>change('qualifying_spend_confirmed',e.target.checked)}/> I've left out excluded purchases.</label>
-        <div className="cf-section-heading"><span className="cf-step">2</span><h2>About you</h2></div>
+        <hr className="cf-form-divider"/><div className="cf-section-heading"><span className="cf-step">2</span><h2>About you</h2></div><p className="cf-muted">A few details to make the comparison more relevant.</p>
         <div className="cf-fields">
           {choice('repayment','Can you pay your bill in full each month?',[['unknown','Not sure'],['full','Yes'],['not_full','No']])}
           {choice('prime','Amazon Prime member?',[['unknown','Not sure'],['yes','Yes'],['no','No']])}
@@ -155,18 +173,19 @@ export default function UserCompare({online,loading=false,onBrowse}) {
       </fieldset>
     </form>
     {error&&<p role="alert" className="cf-note">{error}</p>}
+    </div><SpendingSummary form={form}/></div>
     {result&&<section aria-live="polite" className="cf-result">
       <div className="cf-section-heading"><span className="cf-step">3</span><h2>Estimated yearly savings</h2></div>
       {result.status!=='CONDITIONAL_COMPARISON'?<p className="cf-note">{messages[result.status]||'Comparison unavailable.'}</p>:<>
         <p className="cf-muted">After first-year fees and estimated tax. Compare both normal and lower spending.</p>
         <p className="cf-muted">{result.cards.length} cards calculated for your spending. <button className="cf-link-btn" type="button" onClick={onBrowse}>Browse all card listings →</button></p>
-        <h3>Your shortlist</h3>
+        <h3 className="cf-result-heading">Your shortlist</h3>
         {result.shortlist?.length?<div className="cf-shortlist">{result.shortlist.slice(0,3).map((id,i)=>{
           const c=result.cards.find(x=>x.card_id===id);
-          return <div key={id}><span>{i+1}. {c.name}</span><strong>{money(c.worst_incremental_paise)}</strong><small>Minimum extra yearly savings estimate · Check bank eligibility</small></div>;
+          return <div key={id}><span>{i+1}. {c.name}</span><strong>{money(c.worst_incremental_paise)}</strong><small>Estimated extra savings even if you spend less · Check bank eligibility</small></div>;
         })}</div>:<p className="cf-note">No clear positive match for the supplied details. Check your fee budget and eligibility.</p>}
         <PairComparison cards={result.cards}/>
-        <h3>All calculated cards</h3>
+        <h3 className="cf-result-heading">All calculated cards</h3>
         <div className="cf-grid cf-product-grid">{[...result.cards].sort((a,b)=>b.worst_incremental_paise-a.worst_incremental_paise||a.card_id.localeCompare(b.card_id)).map(c=><ResultCard key={c.card_id} card={c} existing={existing==='yes'} invited={form.amazon_invite}/>)}</div>
         <p className="cf-muted">Estimates only. Bank terms apply. Terms recorded {result.terms_reviewed_on}.</p>
       </>}
