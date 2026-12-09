@@ -1,4 +1,5 @@
 """Browser acceptance of the built fictional-only demo; not a human study."""
+import re
 import socket
 import sys
 import uvicorn
@@ -59,6 +60,25 @@ def main():
             expect(page.get_by_text("Decision data: Runtime Python API")).to_have_count(0)
             expect(page.get_by_role("heading", name="Public issuer source monitor")).to_have_count(0)
             expect(page.get_by_role("button", name="Compare cards")).to_be_enabled()
+            expect(page.locator(".cf-metal-card")).to_have_count(2)
+            expect(page.locator(".cf-scene")).to_be_visible()
+            page.get_by_role("button", name="Start comparison").click()
+            expect(page.locator("#compare-title")).to_be_focused()
+            page.set_viewport_size({"width": 1280, "height": 900})
+            page.evaluate("window.scrollTo(0,0)")
+            scene = page.locator(".cf-scene")
+            scene.scroll_into_view_if_needed()
+            bounds = scene.bounding_box()
+            assert bounds
+            page.mouse.move(bounds["x"]+bounds["width"]*.8, bounds["y"]+bounds["height"]*.3)
+            expect(scene).to_have_attribute("style", re.compile(r"--ry: [1-9]"))
+            page.mouse.move(0, 0)
+            expect(scene).to_have_attribute("style", re.compile(r"--ry: 0deg"))
+            page.emulate_media(reduced_motion="reduce")
+            assert page.locator(".cf-metal-card").first.evaluate("(el)=>getComputedStyle(el).animationName") == "none"
+            assert page.locator(".cf-scene-stage").evaluate("(el)=>getComputedStyle(el).transform") == "none"
+            page.emulate_media(reduced_motion="no-preference")
+            page.set_viewport_size({"width": 390, "height": 844})
             page.get_by_role("button", name="Browse cards").click()
             expect(page.get_by_role("heading", name="Browse credit cards")).to_be_visible()
             expect(page.locator(".cf-listing")).to_have_count(51)

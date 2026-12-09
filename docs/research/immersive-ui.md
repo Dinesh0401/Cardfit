@@ -1,0 +1,15 @@
+# Immersive UI / motion design
+
+## Decision
+A simulated multidisciplinary design review selected an editorial fintech experience: dark emerald hero, layered metallic concept cards, CSS perspective and pointer tilt, finite entrance motion, scroll-triggered section reveals and a restrained, readable comparison workspace. No external designers or user study participated.
+
+## Engineering
+- React component owns a decorative scene; pointer movement updates bounded CSS custom properties, not React state. CSS 3D transforms are used rather than a WebGL mesh or external 3D runtime.
+- Inline SVG chip and local CSS textures; no external fonts, images, analytics or network requests.
+- Scroll reveal progressively enhances already visible content; no JavaScript-dependent hiding.
+- Mobile keeps the concept art, uses stacked sections and does not require hover. Reduced-motion preferences disable animations, tilt and smooth scrolling.
+- The Start comparison button focuses the spending heading and scrolls to it. Existing forms, API contracts, bank links, calculations and safeguards remain intact.
+- Concept card art is not an issuer product or actual offer.
+
+## Acceptance gates
+Retain existing exact financial and browser fixtures. Check mobile scene visibility, keyboard focus, desktop pointer tilt/reset, reduced motion, layout overflow and zero external requests. Automated browser tests do not establish visual quality or accessibility conformance. Manual visual review and Render deployment remain release gates.

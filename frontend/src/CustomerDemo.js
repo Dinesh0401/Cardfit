@@ -1,6 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import './CustomerDemo.css';
 import './ProductExperience.css';
+import './ImmersiveExperience.css';
+import ImmersiveHero, {Reveal, ExperienceSteps} from './ImmersiveHero';
 import UserCompare from './UserCompare';
 import CardCatalog from './CardCatalog';
 
@@ -116,14 +118,9 @@ export default function CustomerDemo() {
   return <main className="cf-shell">
     <nav className="cf-topbar" aria-label="Main navigation"><button type="button" className="cf-brand cf-brand-home" aria-label="CardFit AI home" onClick={()=>{setShowCatalog(false);setShowExamples(false);}}><span className="cf-brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="24" height="24" fill="none"><rect x="4" y="7" width="24" height="18" rx="4" stroke="currentColor" strokeWidth="2"/><path d="M4 13h24M9 19h7" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg></span><span>CardFit<span className="cf-brand-ai"> AI</span></span></button><div className="cf-nav-actions"><button type="button" className="cf-link-btn" aria-pressed={showCatalog} onClick={()=>{setShowCatalog(v=>!v);setShowExamples(false);}}>{showCatalog?'Back to compare':'Browse cards'}</button><button type="button" className="cf-link-btn" aria-pressed={showExamples} onClick={()=>{setShowExamples(v=>!v);setShowCatalog(false);}}>{showExamples?'Back to compare':'Examples & sources'}</button></div></nav>
     <div hidden={showExamples||showCatalog}>
-      <header className="cf-hero cf-product-hero"><div className="cf-hero-copy"><span className="cf-kicker">PERSONALIZED CREDIT CARD COMPARISON</span>
-        <h1>Find a card that fits<br className="cf-desktop-break"/> the way you spend.</h1>
-        <p>Compare estimated rewards after fees, using your own shopping habits.</p>
-        <button type="button" className="cf-catalog-cta" onClick={()=>setShowCatalog(true)}>Browse all credit cards →</button>
-        <div className="cf-trust-line"><span>✓ No bank login</span><span>✓ No card number</span></div></div>
-        <div className="cf-hero-art" aria-hidden="true"><div className="cf-hero-orbit"/><div className="cf-hero-card cf-hero-card-back"><span>CARDFIT</span><i>▦</i></div><div className="cf-hero-card cf-hero-card-front"><span>CARDFIT <b>AI</b></span><i>▦</i><div>•••• &nbsp; •••• &nbsp; ••••</div><small>SPEND SMARTER</small></div><div className="cf-hero-chip"><span>₹</span>Compare real costs</div></div>
-      </header>
-      <UserCompare online={mode === "api"} loading={mode === "loading"} onBrowse={()=>setShowCatalog(true)}/>
+      <ImmersiveHero onBrowse={()=>setShowCatalog(true)}/>
+      <Reveal><ExperienceSteps/></Reveal>
+      <Reveal><UserCompare online={mode === "api"} loading={mode === "loading"} onBrowse={()=>setShowCatalog(true)}/></Reveal>
       <footer className="cf-footer"><span>No card numbers or bank login needed.</span><details><summary>Privacy &amp; important information</summary><p>Spending amounts are sent to calculate your results and aren't saved by this application. Hosting may retain request metadata. Estimates only; check bank terms before applying.</p></details></footer>
     </div>
     {showCatalog && <CardCatalog online={mode==="api"}/>}
