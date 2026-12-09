@@ -39,6 +39,7 @@ export default function CardCatalog({online}){
   const [error,setError]=useState(false);
   const [query,setQuery]=useState('');
   const [bank,setBank]=useState('');
+  const [calculableOnly,setCalculableOnly]=useState(false);
   useEffect(()=>{
     if(!online)return;
     const controller=new AbortController();
@@ -49,16 +50,17 @@ export default function CardCatalog({online}){
     return ()=>controller.abort();
   },[online]);
   const all=combine(report);
-  const rows=all.filter(p=>(!bank||p.issuer===bank)&&(p.name+' '+p.issuer).toLowerCase().includes(query.trim().toLowerCase()));
+  const rows=all.filter(p=>(!calculableOnly||p.calculable)&&(!bank||p.issuer===bank)&&(p.name+' '+p.issuer).toLowerCase().includes(query.trim().toLowerCase()));
   return <section className="cf-secondary"><header className="cf-hero"><h1>Browse credit cards</h1><p>Explore card listings from bank websites.</p></header>
     <div className="cf-catalog-counts"><div><strong>{all.length}</strong><span>Card listings</span></div><div><strong>{supported.length}</strong><span>With savings estimates</span></div></div>
     <p className="cf-muted">Saved listings from 5 Dec 2026{report?' · Live bank check '+new Date(report.captured_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST':online&&!error?' · Refreshing bank links…':''}. Saved entries may no longer be available.</p>
     {error&&<p role="status" className="cf-muted">Live refresh unavailable. Showing saved bank links.</p>}
     <div className="cf-fields"><label className="cf-field">Search cards<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search by card or bank"/></label><label className="cf-field">Bank<select aria-label="Bank" value={bank} onChange={e=>setBank(e.target.value)}><option value="">All banks</option>{issuerPages.map(([n])=><option key={n}>{n}</option>)}</select></label></div>
-    <p className="cf-muted">Showing {rows.length} of {all.length} listings. Check current terms on the bank website.</p>
+    <div className="cf-catalog-toolbar"><label className="cf-check"><input type="checkbox" checked={calculableOnly} onChange={e=>setCalculableOnly(e.target.checked)}/> Only cards with savings estimates</label><button type="button" className="cf-link-btn" onClick={()=>{setQuery('');setBank('');setCalculableOnly(false);}}>Clear filters</button></div>
+    <p className="cf-muted" role="status">Showing {rows.length} of {all.length} listings. Check current terms on the bank website.</p>
     <div className="cf-catalog-grid">{rows.map(p=><article className="cf-listing" key={keyOf(p.url)}>
       <div className="cf-listing-art" aria-hidden="true"><span>{p.issuer}</span><strong>▦</strong></div>
-      <h3>{p.name}</h3><p className="cf-muted">{p.calculable?'Savings estimate available':p.checked==='live'?'Bank link found today':'Saved bank link · Check availability'}</p>
+      <h3>{p.name}</h3><p className="cf-muted">{p.calculable?'Savings estimate available':p.checked==='live'?'Found in latest bank check':'Saved bank link · Check availability'}</p>
       <a href={p.url} target="_blank" rel="noopener noreferrer">View bank card ↗</a>
     </article>)}</div>
     {!rows.length&&<p>No matching card listings.</p>}
